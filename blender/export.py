@@ -109,7 +109,7 @@ def export_anchors_json(out_dir: Path, muscle_data):
         "cleft": [
             {"id": "cleft", "dx": -102, "dy": -42},
             {"id": "active_zone", "dx": 86, "dy": -66},
-            {"id": "receptor", "dx": 92, "dy": 24},
+            {"id": "receptor", "dx": -108, "dy": -22},
             {"id": "ache", "dx": -94, "dy": 38},
             {"id": "fold", "dx": -90, "dy": 72},
         ],
