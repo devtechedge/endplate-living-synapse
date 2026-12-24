@@ -29,3 +29,6 @@ blender/out/film_test/
 Thumbs.db
 .idea/
 .vscode/
+
+.vercel
+.env*
