@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: Typecheck, unit tests and production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Typecheck
+        run: bun run typecheck
+
+      - name: Unit tests
+        run: bun run test
+
+      - name: Production build
+        run: bun run build
+
+      - name: Report bundle sizes
+        run: |
+          echo "### Bundle" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          du -h dist/assets/* | sort -h >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+  # Blender is not installed on GitHub-hosted runners. To rebuild the scene and
+  # re-export every asset from source, run locally or on a self-hosted runner:
+  #
+  #   bun run blender:build -- --tasks all --seed 17
+  #
+  # The committed outputs under public/specimen/ and blender/out/endplate.blend
+  # are the artefacts of that command (Blender 5.3, seed 17). The deterministic
+  # geometry and materials are pure Python, so the rebuild is reproducible on
+  # any machine with Blender 4.5 LTS+ (FFmpeg for webp/mp4 encoding).
