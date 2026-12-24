@@ -8,10 +8,16 @@ interface Hooks {
   failed: string[];
 }
 
+/** Screenshots are prefixed when the suite runs against the live deployment. */
+function shot(name: string): string {
+  return `docs/qa/${process.env.QA_SHOT_PREFIX ?? ""}${name}`;
+}
+
 async function openApp(page: Page): Promise<Hooks> {
   const errors: string[] = [];
   const external: string[] = [];
   const failed: string[] = [];
+  let appHost = "";
   page.on("console", (msg) => {
     if (msg.type() === "error") errors.push(msg.text());
   });
@@ -26,7 +32,12 @@ async function openApp(page: Page): Promise<Hooks> {
     const url = req.url();
     if (url.startsWith("data:") || url.startsWith("blob:")) return;
     const host = new URL(url).hostname;
-    if (!["127.0.0.1", "localhost"].includes(host)) external.push(url);
+    if (!appHost && req.isNavigationRequest() && req.frame() === page.mainFrame()) {
+      appHost = host; // the deployment under test is always same-origin with itself
+      return;
+    }
+    if (["127.0.0.1", "localhost"].includes(host) || host === appHost) return;
+    external.push(url);
   });
   await page.goto("/", { waitUntil: "domcontentloaded" });
   await page.waitForSelector('.app[data-ready="true"]', { timeout: 45_000 });
@@ -64,7 +75,7 @@ test.describe("desktop specimen", () => {
     // Prove the GLB is actually on screen: the canvas region must contain
     // real tonal variation, not a flat clear colour or a blank frame.
     expect(box).not.toBeNull();
-    const shot = await page.screenshot({
+    const clipShot = await page.screenshot({
       clip: {
         x: box!.x + 40,
         y: box!.y + 60,
@@ -72,7 +83,7 @@ test.describe("desktop specimen", () => {
         height: Math.min(420, box!.height - 120),
       },
     });
-    const stats = pngStats(shot);
+    const stats = pngStats(clipShot);
     expect(stats.width).toBeGreaterThan(400);
     expect(stats.stdDev).toBeGreaterThan(8);
     expect(stats.buckets).toBeGreaterThanOrEqual(8);
@@ -81,7 +92,7 @@ test.describe("desktop specimen", () => {
     expect(errors).toEqual([]);
     expect(external).toEqual([]);
     expect(failed).toEqual([]);
-    await page.screenshot({ path: "docs/qa/desktop-overview.png" });
+    await page.screenshot({ path: shot("desktop-overview.png") });
   });
 
   test("fires, pauses, scrubs, changes speed and jumps between stages", async ({ page }) => {
@@ -137,7 +148,7 @@ test.describe("desktop specimen", () => {
     await expect(cutaway).toHaveAttribute("aria-pressed", "false");
     await expect(cutaway).toContainText("Intact");
     await page.waitForTimeout(700);
-    await page.screenshot({ path: "docs/qa/desktop-intact.png" });
+    await page.screenshot({ path: shot("desktop-intact.png") });
     await cutaway.click();
     await expect(cutaway).toContainText("Cutaway");
 
@@ -151,7 +162,7 @@ test.describe("desktop specimen", () => {
     await expect(page.locator(".strip__status")).toContainText("Myasthenia gravis");
     await page.getByRole("button", { name: /Contraction & Clearance/ }).click();
     await page.waitForTimeout(400);
-    await page.screenshot({ path: "docs/qa/desktop-myasthenia.png" });
+    await page.screenshot({ path: shot("desktop-myasthenia.png") });
     await page.getByRole("button", { name: "Healthy" }).click();
 
     const stim = page.locator("#stim-rate");
@@ -159,16 +170,16 @@ test.describe("desktop specimen", () => {
     await page.keyboard.press("End");
     await expect(page.locator(".pill").filter({ hasText: "Fused tetanus" })).toHaveCount(1);
     await page.waitForTimeout(250);
-    await page.screenshot({ path: "docs/qa/desktop-tetanus.png" });
+    await page.screenshot({ path: shot("desktop-tetanus.png") });
     await page.keyboard.press("Home");
     await expect(page.locator(".pill").filter({ hasText: "Single twitch" })).toHaveCount(1);
 
     await page.getByRole("button", { name: /Cleft/ }).first().click();
     await page.waitForTimeout(900);
-    await page.screenshot({ path: "docs/qa/desktop-cleft.png" });
+    await page.screenshot({ path: shot("desktop-cleft.png") });
     await page.getByRole("button", { name: /Sarcomere/ }).first().click();
     await page.waitForTimeout(900);
-    await page.screenshot({ path: "docs/qa/desktop-sarcomere.png" });
+    await page.screenshot({ path: shot("desktop-sarcomere.png") });
   });
 
   test("keyboard shortcuts and guided tour respond", async ({ page }) => {
@@ -249,10 +260,10 @@ test.describe("desktop specimen", () => {
     }
 
     await page.waitForTimeout(600);
-    await page.screenshot({ path: "docs/qa/desktop-atlas.png" });
+    await page.screenshot({ path: shot("desktop-atlas.png") });
     await dialog.locator(".atlas-film").scrollIntoViewIfNeeded();
     await page.waitForTimeout(500);
-    await page.screenshot({ path: "docs/qa/desktop-atlas-film.png" });
+    await page.screenshot({ path: shot("desktop-atlas-film.png") });
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
     expect(errors).toEqual([]);
@@ -295,7 +306,7 @@ test.describe("desktop specimen", () => {
       .poll(() => hero.evaluate((img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0))
       .toBe(true);
     await page.waitForTimeout(400);
-    await page.screenshot({ path: "docs/qa/desktop-webgl-fallback.png" });
+    await page.screenshot({ path: shot("desktop-webgl-fallback.png") });
   });
 });
 
@@ -309,7 +320,7 @@ test.describe("mobile specimen", () => {
     await expect(page.locator(".brand__mark")).toHaveText("ENDPLATE");
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
-    await page.screenshot({ path: "docs/qa/mobile-collapsed.png" });
+    await page.screenshot({ path: shot("mobile-collapsed.png") });
 
     const fire = page.getByRole("button", { name: "Fire an action potential" }).first();
     const fireBox = await fire.boundingBox();
@@ -321,7 +332,7 @@ test.describe("mobile specimen", () => {
     await expect(page.getByRole("button", { name: "Myasthenia gravis" })).toBeVisible();
     await page.getByRole("button", { name: "Show traces" }).click();
     await expect(page.getByTestId("trace-membrane")).toBeVisible();
-    await page.screenshot({ path: "docs/qa/mobile-expanded.png" });
+    await page.screenshot({ path: shot("mobile-expanded.png") });
 
     await page.getByRole("tab", { name: /Contraction/ }).click();
     await expect(page.locator(".strip__title")).toHaveText("Contraction & Clearance");
@@ -344,7 +355,7 @@ test.describe("mobile specimen", () => {
       )
       .toBe(true);
     await expect(page.getByTestId("atlas-film")).toBeVisible();
-    await page.screenshot({ path: "docs/qa/mobile-atlas.png" });
+    await page.screenshot({ path: shot("mobile-atlas.png") });
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
 
