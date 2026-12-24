@@ -1,7 +1,7 @@
 {
   "name": "endplate-living-synapse",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "ENDPLATE - The Living Synapse: a procedural Blender macro scene and interactive web specimen of a human neuromuscular junction.",
   "license": "MIT",
@@ -11,6 +11,7 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "pretest:e2e": "bun run build",
     "test:e2e": "playwright test",
     "blender:build": "node scripts/run-blender.mjs",
     "film:encode": "node scripts/encode-film.mjs",

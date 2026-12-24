@@ -54,6 +54,32 @@ async function scrubTime(page: Page): Promise<number> {
   return parseFloat(await page.locator("#timeline-scrubber").inputValue());
 }
 
+async function expectReleaseAssets(page: Page): Promise<void> {
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute("href", "/favicon.svg");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://endplate-living-synapse.vercel.app/",
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://endplate-living-synapse.vercel.app/social-preview.png",
+  );
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  expect(await page.evaluate(() => document.querySelector("script")?.getAttribute("src"))).toBe("/theme-boot.js");
+
+  for (const [path, type] of [
+    ["/favicon.svg", "image/svg+xml"],
+    ["/theme-boot.js", "javascript"],
+    ["/social-preview.png", "image/png"],
+    ["/robots.txt", "text/plain"],
+    ["/sitemap.xml", "xml"],
+  ]) {
+    const res = await page.request.get(path);
+    expect(res.status(), path).toBe(200);
+    expect(res.headers()["content-type"] ?? "", path).toContain(type);
+  }
+}
+
 test.describe("desktop specimen", () => {
   test.beforeEach(async ({}, testInfo) => {
     test.skip(testInfo.project.name !== "desktop-chromium", "desktop project only");
@@ -63,6 +89,9 @@ test.describe("desktop specimen", () => {
     const { errors, external, failed } = await openApp(page);
     await expect(page).toHaveTitle(/ENDPLATE/);
     await expect(page.locator(".brand__mark")).toHaveText("ENDPLATE");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expect(page.getByTestId("theme-toggle")).toHaveAttribute("aria-label", "Switch to light mode");
+    await expectReleaseAssets(page);
     const canvas = page.locator(".canvas-host canvas");
     await expect(canvas).toBeVisible();
     const box = await canvas.boundingBox();
@@ -93,6 +122,35 @@ test.describe("desktop specimen", () => {
     expect(external).toEqual([]);
     expect(failed).toEqual([]);
     await page.screenshot({ path: shot("desktop-overview.png") });
+  });
+
+  test("theme toggle switches, persists across reload and keeps the paper tokens in sync", async ({ page }) => {
+    const { errors, external, failed } = await openApp(page);
+    const toggle = page.getByTestId("theme-toggle");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    const darkPaper = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--paper").trim());
+    expect(darkPaper).toBe("#f3e9d7");
+
+    await toggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(toggle).toHaveAttribute("aria-label", "Switch to dark mode");
+    const lightPaper = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--paper").trim());
+    expect(lightPaper).toBe("#e3e8ee");
+    expect(await page.evaluate(() => localStorage.getItem("endplate-theme"))).toBe("light");
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: shot("desktop-light.png") });
+
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.locator(".app")).toHaveAttribute("data-ready", "true");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await expect(toggle).toHaveAttribute("aria-label", "Switch to dark mode");
+
+    await toggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await page.evaluate(() => localStorage.getItem("endplate-theme"))).toBe("dark");
+    expect(errors).toEqual([]);
+    expect(external).toEqual([]);
+    expect(failed).toEqual([]);
   });
 
   test("fires, pauses, scrubs, changes speed and jumps between stages", async ({ page }) => {
@@ -218,6 +276,16 @@ test.describe("desktop specimen", () => {
     await expect(dialog.locator(".atlas__refs li")).toHaveCount(9);
     await expect(dialog).toContainText("not medical advice");
 
+    // Overlay scrollbars: transparent at rest, tinted while the pane is hovered.
+    const atlasBody = dialog.locator(".atlas__body");
+    const restScrollbar = await atlasBody.evaluate((el) => getComputedStyle(el).scrollbarColor);
+    await atlasBody.hover({ position: { x: 24, y: 24 } });
+    await page.waitForTimeout(150);
+    const hoverScrollbar = await atlasBody.evaluate((el) => getComputedStyle(el).scrollbarColor);
+    expect(restScrollbar).toMatch(/rgba\(0, 0, 0, 0\)|transparent/);
+    expect(hoverScrollbar).not.toBe(restScrollbar);
+    expect(hoverScrollbar).toContain("143, 160, 176");
+
     // Every plate must actually decode (no 404s, no broken-image icons).
     await expect
       .poll(
@@ -323,6 +391,17 @@ test.describe("mobile specimen", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(1);
     await page.screenshot({ path: shot("mobile-collapsed.png") });
+
+    const themeToggle = page.getByTestId("theme-toggle");
+    await expect(themeToggle).toHaveAttribute("aria-label", "Switch to light mode");
+    await themeToggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    const lightOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(lightOverflow).toBeLessThanOrEqual(1);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: shot("mobile-light.png") });
+    await themeToggle.click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     const fire = page.getByRole("button", { name: "Fire an action potential" }).first();
     const fireBox = await fire.boundingBox();
