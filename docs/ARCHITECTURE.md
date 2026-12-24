@@ -73,6 +73,16 @@ node scripts/run-blender.mjs --tasks export
 `scripts/run-blender.mjs` resolves Blender from `BLENDER_PATH`, the default Windows install paths, or
 `blender` on `PATH`, and exits non-zero on any Python exception (`--python-exit-code 1`).
 
+The shipping film is a two-pass H.264 encode of the rendered master (`scripts/encode-film.mjs`, about
+3.8 Mbps, faststart) because the raw master is larger than the 6 MB browser budget. `scripts/finalize-film.mjs`
+then checks codec, dimensions, frame rate, frame count, faststart and the loop seam, and writes the QA contact
+sheet.
+
+`blender/build.py` defaults to `--film-mode stills`: Blender 5.3's EEVEE `animation=True` path intermittently
+corrupted frames on this Windows ARM64 laptop (red speckle, blacked-out lighting, large tiles), while the same
+frames rendered through `write_still=True` were clean. Stills mode writes one PNG per frame as it goes, then
+encodes the sequence with FFmpeg. `--film-mode movie` is available but was not reliable here.
+
 ## 2. Runtime data (`public/specimen/`)
 
 Served as static files. The URL base is derived from `import.meta.env.BASE_URL`, so the app also works
@@ -82,12 +92,12 @@ film is only shown when a `HEAD` request confirms it exists.
 
 ## 3. Web specimen (`src/`)
 
-- **`state/timeline.ts` — pure model.** No React, no DOM, no timers. Exports the six stages, `clampTime`
+- **`state/timeline.ts` - pure model.** No React, no DOM, no timers. Exports the six stages, `clampTime`
   (wrap at 12 s), `stageIndexForTime`, `adjacentStageTime`, `pulseTimes`, `tensionAt` (twitch kernel +
   Hill saturation), `receptorActivationAt`, `endplatePotentialAt`, `computePhysiology`, `twitchLabel` and
   `buildTraces`. Every animated quantity in the scene and every trace pixel is a deterministic function of
   `(t, stimulusHz, condition)`.
-- **`state/store.ts` — Zustand store.** UI state (`mode`, `t`, `stage`, `speed`, `stimulusHz`, `condition`,
+- **`state/store.ts` - Zustand store.** UI state (`mode`, `t`, `stage`, `speed`, `stimulusHz`, `condition`,
   `cutaway`, `labels`, `camera`, `cameraNonce`, `atlasOpen`, `tour`, `tourStep`, `mobilePanel`, `tracesOpen`,
   `reducedMotion`, `ready`) plus actions. `tickTimeline(dt)` advances the clock only when `ready` and
   `playing`, clamps frame hitches to 0.1 s, multiplies by `speed` and wraps at 12 s.
@@ -133,9 +143,11 @@ film is only shown when a `HEAD` request confirms it exists.
   `handle: "filesystem"` serves real files, missing `/assets/*` and `/specimen/*` paths return a real 404,
   and everything else falls back to `/index.html` for deep links. Hashed `/assets/*` are immutable,
   `/specimen/*` revalidates after 10 minutes. Security headers: CSP restricted to self plus `data:`/`blob:`,
-  nosniff, frame denial, referrer policy, permissions policy, COOP, HSTS. No external host is allowed by
-  the CSP, and the app makes none. (An earlier rewrite using a negative lookahead never matched on Vercel
-  and was replaced.) `.vercelignore` keeps the upload to the web app (2.1 MB) instead of 39.8 MB.
+  with `'wasm-unsafe-eval'` in `script-src` because the bundled three-stdlib decoder instantiates a small
+  WebAssembly module (without it, production logged a CSP `pageerror` even though the scene still painted),
+  plus nosniff, frame denial, referrer policy, permissions policy, COOP, HSTS. No external host is allowed
+  by the CSP, and the app makes none. (An earlier rewrite using a negative lookahead never matched on Vercel
+  and was replaced.) `.vercelignore` keeps the upload to the web app (5.6 MB) instead of 39.8 MB.
 - **No secrets, no backend.** Environment variables are not used at runtime.
 
 ## 5. Testing
@@ -144,7 +156,7 @@ film is only shown when a `HEAD` request confirms it exists.
   tetanus, myasthenia scaling, receptor activation window, trace generation, store actions, tour stepping
   and clock behaviour.
 - **Playwright** (`tests/e2e/endplate.spec.ts`): 8 scenarios (7 desktop-only + 1 mobile-only) on desktop
-  1440×900 and mobile 390×844 — clean
+  1440×900 and mobile 390×844 - clean
   load with zero console errors, zero failed responses and zero external requests; a dependency-free PNG
   decoder (`tests/e2e/png.ts`) proves the canvas contains real tonal variation; firing, pausing, scrubbing,
   speed, stage jumps; camera presets, cutaway/intact, labels, stimulus rate, condition; keyboard shortcuts

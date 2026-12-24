@@ -51,5 +51,5 @@ jobs:
   #
   # The committed outputs under public/specimen/ and blender/out/endplate.blend
   # are the artefacts of that command (Blender 5.3, seed 17). The deterministic
-  # geometry and materials are pure Python, so the rebuild is reproducible on
-  # any machine with Blender 4.5 LTS+ (FFmpeg for webp/mp4 encoding).
+  # geometry and materials are pure Python. Blender 5.3 was exercised for the
+  # committed artefacts; the 4.5 LTS fallback paths were not tested.

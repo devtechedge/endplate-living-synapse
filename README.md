@@ -1,14 +1,14 @@
-# ENDPLATE — The Living Synapse
+# ENDPLATE - The Living Synapse
 
 **A procedural Blender macro scene and interactive 3D web specimen of a human neuromuscular junction: one motor neuron, one muscle fibre, one signal.**
 
 [![CI](https://github.com/devtechedge/endplate-living-synapse/actions/workflows/ci.yml/badge.svg)](https://github.com/devtechedge/endplate-living-synapse/actions/workflows/ci.yml)
-[![Live](https://img.shields.io/badge/live-endplate--living--synapse.vercel.app-5A1420)](LIVE_URL_PLACEHOLDER)
+[![Live](https://img.shields.io/badge/live-endplate--living--synapse.vercel.app-5A1420)](https://endplate-living-synapse.vercel.app)
 [![License: MIT](https://img.shields.io/badge/license-MIT-E8A33A.svg)](LICENSE)
 
-**Live specimen:** LIVE_URL_PLACEHOLDER
+**Live specimen:** https://endplate-living-synapse.vercel.app
 
-![ENDPLATE hero plate — a myelinated motor axon branches into synaptic boutons above the folded motor endplate of a striated muscle fibre](public/specimen/plates/hero.webp)
+![ENDPLATE hero plate - a myelinated motor axon branches into synaptic boutons above the folded motor endplate of a striated muscle fibre](public/specimen/plates/hero.webp)
 
 > **Educational model.** ENDPLATE is a simplified mechanistic teaching model, not medical advice, a diagnostic
 > device or a validated clinical simulation. Geometry, time and colour are deliberately exaggerated for
@@ -19,7 +19,7 @@
 ## What this is
 
 Every mesh, material, light, animation keyframe, render, film frame and anchor in this repository was
-generated procedurally with Python inside Blender (seed 17) — no downloaded models, textures, HDRIs, audio
+generated procedurally with Python inside Blender (seed 17) - no downloaded models, textures, HDRIs, audio
 or AI generators. The browser loads that generated GLB and animates a simplified, deterministic model of
 neuromuscular transmission on top of it.
 
@@ -34,8 +34,8 @@ The 12-second loop follows a single signal through six stages:
 | 5 | **ACh Binding** | 6.0–7.0 s | ACh opens nicotinic receptors; the endplate depolarises and T-tubules fire. |
 | 6 | **Contraction & Clearance** | 7.0–12.0 s | Sarcomeres shorten; AChE clears ACh and the fibre relaxes. |
 
-The full science notes — 14 numbered facts mapped to scene objects, nine references and every deliberate
-simplification — are in [`docs/SCIENCE.md`](docs/SCIENCE.md).
+The full science notes - 14 numbered facts mapped to scene objects, nine references and every deliberate
+simplification - are in [`docs/SCIENCE.md`](docs/SCIENCE.md).
 
 ## Controls
 
@@ -58,20 +58,20 @@ tabs, collapsible traces and 44 px touch targets.
 
 ## The specimen
 
-- **Live WebGL 2 scene** (React Three Fiber + Three.js) — the GLB is rendered live, never a video standing in
+- **Live WebGL 2 scene** (React Three Fiber + Three.js) - the GLB is rendered live, never a video standing in
   for the 3D view. Custom materials add wet Fresnel rims, procedural grain, striated muscle, emissive
   vesicles, receptor glow, axon and T-tubule pulses. Post: selective bloom, vignette, desktop-only depth of
   field, ACES tone mapping.
 - **One pure model drives everything.** `src/state/timeline.ts` computes tension, calcium, endplate
   potential, receptor activation, contraction and the three SVG traces from `(t, stimulusHz, condition)`.
   The 3D scene, the traces, the scrubber and the pills all read the same deterministic functions.
-- **Synced signal strip** — membrane potential, cytosolic Ca²⁺ and tension traces with a draggable playhead.
-- **Motion study** — the 12 s film (`public/specimen/film/endplate-loop.mp4`, 1920×1080, 24 fps, 288 frames)
+- **Synced signal strip** - membrane potential, cytosolic Ca²⁺ and tension traces with a draggable playhead.
+- **Motion study** - the 12 s film (`public/specimen/film/endplate-loop.mp4`, 1920×1080, 24 fps, 288 frames)
   is surfaced inside the Atlas with a native player and download link.
-- **Graceful degradation** — without WebGL 2 the app shows a plate and an explanation; failed JSON shows a
+- **Graceful degradation** - without WebGL 2 the app shows a plate and an explanation; failed JSON shows a
   reload card; `prefers-reduced-motion` disables camera fly-throughs, depth of field and bloom.
-- **No external requests at runtime** — fonts are self-hosted (`@fontsource`), the CSP allows only `self`
-  plus `data:`/`blob:`.
+- **No external requests at runtime** - fonts are self-hosted (`@fontsource`), the CSP allows only `self`
+  plus `data:`/`blob:`, with `'wasm-unsafe-eval'` in `script-src` for the bundled decoder's WebAssembly.
 
 ## The Blender pipeline
 
@@ -86,12 +86,26 @@ blender/export.py      endplate.glb + cameras.json, anchors.json, receptors.json
 blender/build.py       single headless entry point (preview, hero, plates, film, export)
 ```
 
-Rebuild everything from an empty scene (Blender 4.5 LTS+; built with **Blender 5.3**, seed 17):
+Rebuild everything from an empty scene (built and tested with **Blender 5.3**, seed 17; the scripts keep
+fallback paths for Blender 4.5 LTS but that version was not exercised):
 
 ```bash
 bun install
 bun run blender:build -- --tasks all --seed 17
 ```
+
+Blender writes a high-quality H.264 master that is larger than the 6 MB browser budget. After a film
+render, rewrite the MP4 in place at 3.8 Mbps and verify it:
+
+```bash
+node scripts/encode-film.mjs public/specimen/film/endplate-loop.mp4
+node scripts/finalize-film.mjs public/specimen/film/endplate-loop.mp4
+```
+
+`bun run blender:build` defaults to `--film-mode stills`. Blender 5.3's EEVEE `animation=True` path
+intermittently produced corrupted frames on this Windows ARM64 laptop (red speckle, blacked-out lighting,
+large tiles), while the same frames rendered with `write_still=True` were clean. The stills mode renders
+each frame to PNG and encodes the sequence; `--film-mode movie` remains available but was not reliable here.
 
 Useful partial runs:
 
@@ -111,10 +125,10 @@ PNG masters and `.blend1` backups are reproducible and ignored.
 | Asset | Dimensions / format | Size | Budget |
 | --- | --- | --- | --- |
 | `public/specimen/endplate.glb` | 44 meshes, 47 nodes, 15 materials, 98,976 triangles | 1.7 MB | ≤ 3 MB, ≤ 120k tris |
-| `public/specimen/plates/hero.webp` | 1920×1080, Cycles 96 spp, denoised | 163 KB | — |
-| `public/specimen/plates/{axon,bouton,cleft,folds,sarcomere}.webp` | 1600×1200, Cycles 64 spp, denoised | 41–176 KB each | — |
-| `public/specimen/film/endplate-loop.mp4` | 1920×1080, 24 fps, 288 frames, 12.0 s, H.264 + faststart, EEVEE | FILM_SIZE_PLACEHOLDER | ≤ 6 MB |
-| `public/specimen/film/poster.webp` | 1920×1080 | 140 KB | — |
+| `public/specimen/plates/hero.webp` | 1920×1080, Cycles 96 spp, denoised | 163 KB | - |
+| `public/specimen/plates/{axon,bouton,cleft,folds,sarcomere}.webp` | 1600×1200, Cycles 64 spp, denoised | 41–176 KB each | - |
+| `public/specimen/film/endplate-loop.mp4` | 1920×1080, 24 fps, 288 frames, 12.0 s, H.264 High + faststart, EEVEE frames | 5.52 MiB (5,789,533 bytes) | ≤ 6 MB |
+| `public/specimen/film/poster.webp` | 1920×1080 | 140 KB | - |
 | `blender/out/endplate.blend` | Blender 5.3 scene, seed 17 | 2.3 MB | ≤ 50 MB |
 
 `public/specimen/manifest.json` records the GLB statistics and render facts (engine, samples, resolution,
@@ -155,10 +169,10 @@ bun run test:e2e     # Playwright desktop 1440×900 + mobile 390×844
 
 ## QA evidence
 
-- **Unit tests — 28 passing** (`src/test/`): stage boundaries, 12 s loop seam (t = 12 ≡ t = 0), stimulus pulse
+- **Unit tests - 28 passing** (`src/test/`): stage boundaries, 12 s loop seam (t = 12 ≡ t = 0), stimulus pulse
   train, twitch vs tetanus, myasthenia scaling, receptor activation window, trace generation, store actions,
   guided tour stepping and clock behaviour.
-- **End-to-end — 8 scenarios** (`tests/e2e/endplate.spec.ts`) run on desktop 1440×900 and mobile 390×844:
+- **End-to-end - 8 scenarios** (`tests/e2e/endplate.spec.ts`) run on desktop 1440×900 and mobile 390×844:
   1. clean load: zero console errors, zero responses ≥ 400, zero failed requests, zero external hosts, no
      horizontal overflow, and a PNG pixel-variance probe proving the canvas painted the GLB;
   2. Fire / pause / play / speed / stage jump / restart;
@@ -169,9 +183,9 @@ bun run test:e2e     # Playwright desktop 1440×900 + mobile 390×844
   6. `prefers-reduced-motion` keeps the specimen interactive;
   7. forced WebGL failure shows the plate fallback;
   8. mobile: 390 px fit, 44 px Fire target, controls sheet, traces, stage tabs, Atlas.
-- **Live URL verification** — the same suite run against the production deployment with the log saved to
+- **Live URL verification** - the same suite run against the production deployment with the log saved to
   [`docs/qa/live-e2e.txt`](docs/qa/live-e2e.txt). Results and measured numbers: [`docs/QA.md`](docs/QA.md).
-- **CI** — GitHub Actions runs typecheck, unit tests and production build on every push
+- **CI** - GitHub Actions runs typecheck, unit tests and production build on every push
   ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
 ### Screenshots (`docs/qa/`)
@@ -183,7 +197,9 @@ bun run test:e2e     # Playwright desktop 1440×900 + mobile 390×844
 | ![Fused tetanus](docs/qa/desktop-tetanus.png) 40 Hz fused tetanus | ![Cleft camera](docs/qa/desktop-cleft.png) Cleft camera |
 | ![Sarcomere camera](docs/qa/desktop-sarcomere.png) Sarcomere camera | ![WebGL fallback](docs/qa/desktop-webgl-fallback.png) WebGL fallback |
 | ![Mobile collapsed](docs/qa/mobile-collapsed.png) Mobile | ![Mobile controls](docs/qa/mobile-expanded.png) Mobile controls |
-| ![Loop contact sheet](docs/qa/loop-contact-sheet.jpg) Loop contact sheet | ![Live desktop](docs/qa/live-desktop.png) Live deployment |
+| ![Desktop labels](docs/qa/desktop-labels.png) Anatomical labels | ![Atlas film](docs/qa/desktop-atlas-film.png) Motion study film |
+| ![Mobile Atlas](docs/qa/mobile-atlas.png) Mobile Atlas | ![Live mobile](docs/qa/live-mobile.png) Live mobile |
+| ![Loop contact sheet](docs/qa/loop-contact-sheet.jpg) Loop contact sheet | ![Live desktop](docs/qa/live-desktop.png) Live desktop |
 
 ## Provenance
 
