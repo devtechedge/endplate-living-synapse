@@ -1,4 +1,5 @@
 import { useEndplate } from "../state/store";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function TopBar() {
   const openAtlas = useEndplate((s) => s.openAtlas);
@@ -29,6 +30,7 @@ export function TopBar() {
           Atlas
           <span className="btn__count">06 plates</span>
         </button>
+        <ThemeToggle />
       </div>
     </header>
   );
