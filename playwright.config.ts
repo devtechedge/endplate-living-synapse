@@ -1,14 +1,17 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const launchArgs =
-  process.platform === "win32"
+const softwareGL = process.env.E2E_SOFTWARE_GL === "1";
+const lowQuality = process.env.E2E_LOW_QUALITY === "1";
+const launchArgs = softwareGL
+  ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+  : process.platform === "win32"
     ? ["--use-angle=d3d11", "--ignore-gpu-blocklist", "--enable-gpu"]
     : ["--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"];
 
 export default defineConfig({
   testDir: "./tests/e2e",
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  timeout: lowQuality ? 180_000 : 60_000,
+  expect: { timeout: lowQuality ? 20_000 : 10_000 },
   fullyParallel: false,
   retries: 0,
   reporter: [["list"], ["html", { open: "never" }]],

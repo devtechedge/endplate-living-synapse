@@ -47,6 +47,8 @@ jobs:
 
       - name: End-to-end tests
         run: bun run test:e2e
+        env:
+          E2E_LOW_QUALITY: "1"
 
       - name: Report bundle sizes
         run: |

@@ -39,7 +39,7 @@ async function openApp(page: Page): Promise<Hooks> {
     if (["127.0.0.1", "localhost"].includes(host) || host === appHost) return;
     external.push(url);
   });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto(process.env.E2E_LOW_QUALITY === "1" ? "/?quality=low" : "/", { waitUntil: "domcontentloaded" });
   await page.waitForSelector('.app[data-ready="true"]', { timeout: 45_000 });
   await page.waitForFunction(
     () => document.querySelector('[data-testid="loading-overlay"]')?.getAttribute("data-visible") === "false",

@@ -4,6 +4,7 @@ import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import { loadStaticData } from "./data/static";
 import type { StaticData } from "./data/types";
+import { isLowQuality } from "./quality";
 import { Scene } from "./scene/Scene";
 import { getActiveLabels, LabelsLayer } from "./scene/LabelProjector";
 import { STAGES, clamp } from "./state/timeline";
@@ -53,6 +54,7 @@ export default function App() {
   const tour = useEndplate((s) => s.tour);
   const tourStep = useEndplate((s) => s.tourStep);
   const isMobile = useMediaQuery("(max-width: 820px)");
+  const lowQuality = isLowQuality();
 
   const activeLabels = useMemo(
     () => (data ? getActiveLabels(data.anchors, cameraMode, labelsOn, isMobile) : []),
@@ -232,8 +234,13 @@ export default function App() {
             <div className="canvas-host">
               <Suspense fallback={null}>
                 <Canvas
-                  dpr={isMobile ? [1, 1.5] : [1, 1.75]}
-                  gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
+                  dpr={lowQuality ? 1 : isMobile ? [1, 1.5] : [1, 1.75]}
+                  gl={{
+                    antialias: false,
+                    powerPreference: lowQuality ? "default" : "high-performance",
+                    alpha: false,
+                    stencil: false,
+                  }}
                   camera={{ fov: 28, near: 0.1, far: 90, position: [0.3, 1.36, 12.9] }}
                   onCreated={({ gl }) => {
                     gl.toneMapping = THREE.ACESFilmicToneMapping;

@@ -1,4 +1,5 @@
 import { Bloom, DepthOfField, EffectComposer, SMAA, Vignette } from "@react-three/postprocessing";
+import { isLowQuality } from "../quality";
 import { useEndplate } from "../state/store";
 
 const FOCUS: Record<string, number> = {
@@ -14,6 +15,9 @@ export function Effects() {
   const reducedMotion = useEndplate((s) => s.reducedMotion);
   const camera = useEndplate((s) => s.camera);
   const mobile = typeof window !== "undefined" && window.matchMedia("(max-width: 820px)").matches;
+
+  // `?quality=low` (used by software-WebGL CI) skips the post-processing chain.
+  if (isLowQuality()) return null;
 
   return (
     <EffectComposer multisampling={0} enableNormalPass={false}>

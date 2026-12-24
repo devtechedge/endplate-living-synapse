@@ -31,7 +31,8 @@ working directory (`endplate-living-synapse/`) and can be re-run from a clean ch
 | `bun audit --production` / `bun audit` | No vulnerabilities found (68 production packages / 213 total) | < 0.3 s |
 | `node scripts/run-blender.mjs --tasks export --out public/specimen` | GLB + 4 JSON + manifest | 2.7 s (scene build, no renders) |
 | `node scripts/finalize-film.mjs public/specimen/film/endplate-loop.mp4` | see §5 | 2.8 s |
-| `bun run test:e2e` (builds, then Playwright against local `vite preview`) | 9 passed, 9 skipped (18 tests), exit 0 | 50.2 s (tests), 83.4 s with prebuild |
+| `bun run test:e2e` (builds, then Playwright against local `vite preview`) | 9 passed, 9 skipped (18 tests), exit 0 | 48.5 s (tests), 63.2 s with prebuild |
+| `E2E_LOW_QUALITY=1 E2E_SOFTWARE_GL=1 bun run test:e2e` (CI-equivalent software WebGL) | 9 passed, 9 skipped (18 tests), exit 0 | 223.5 s (tests), 3.5 min reported by Playwright |
 | `E2E_BASE_URL=https://endplate-living-synapse.vercel.app bunx playwright test` | 9 passed, 9 skipped (18 tests), exit 0 | 50.7 s |
 | `bunx vercel deploy --prod --yes` | Ready, aliased to production | 21.5 s including build |
 
@@ -140,13 +141,19 @@ $ bun run build
 Running 18 tests using 2 workers
 ...
   9 skipped
-  9 passed (50.2s)
+  9 passed (48.5s)
 ```
 
 Exit code 0. The 18 tests are the 9 scenarios run against both projects; each scenario is skipped in the
 project it does not target (8 desktop scenarios, 1 mobile scenario). `pretest:e2e` builds first so the
 suite can never run against a stale `dist/`. Raw log of the run, including every test name and duration:
 [`docs/qa/local-e2e.txt`](qa/local-e2e.txt).
+
+For software-WebGL CI, `?quality=low` (`src/quality.ts`) skips the post-processing chain and caps the DPR
+at 1; the scene still renders the GLB and runs every interaction. The same suite with
+`E2E_LOW_QUALITY=1 E2E_SOFTWARE_GL=1` passed 9/9 (9 skipped) in 3.5 minutes on Windows SwiftShader; raw log:
+[`docs/qa/software-gl-e2e.txt`](qa/software-gl-e2e.txt). The GitHub Actions workflow sets
+`E2E_LOW_QUALITY=1` on `ubuntu-latest` (software WebGL) and raises the per-test timeout to 180 s.
 
 ## 5. Film verification
 

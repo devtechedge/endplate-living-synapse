@@ -139,6 +139,10 @@ film is only shown when a `HEAD` request confirms it exists.
 - **Overlay scrollbars.** Global CSS gives every inner scrolling pane (for example `.atlas__body`) a
   transparent `scrollbar-color` at rest and a thin steel thumb on `:hover` or `:focus-within` of that pane.
   `html` and `body` are excluded so the document bar is never always-on.
+- **`quality.ts` and `?quality=low`.** Low-quality mode skips the post-processing chain in `Effects.tsx`
+  and caps the Canvas DPR at 1. It exists for software-WebGL CI runners (and low-power devices), where
+  the bloom/DoF chain is far too slow; the GLB still renders and every interaction still works. CI sets
+  `E2E_LOW_QUALITY=1`, which makes the Playwright helper open `/?quality=low`.
 - **`App.tsx`.** Owns data loading, the single `requestAnimationFrame` clock, reduced-motion media query,
   guided-tour timer and the global keyboard map (Space, P, R, ←/→, 1–5, 0, C, L, Esc). Falls back to
   `SceneFallback` if WebGL 2 cannot start and to a boot-error card if the JSON fails to load.
@@ -180,5 +184,5 @@ film is only shown when a `HEAD` request confirms it exists.
   reduced-motion mode; a forced-WebGL-failure fallback; and the mobile bottom sheet, traces, tabs, Atlas
   and light-theme fit.
 - **CI** (`.github/workflows/ci.yml`, Node 22) runs install, typecheck, unit tests, build, Playwright
-  Chromium install and the E2E suite, uploading reports on failure. `.github/dependabot.yml` groups weekly
-  patch/minor updates for Bun and GitHub Actions.
+  Chromium install and the E2E suite with `E2E_LOW_QUALITY=1` on software WebGL, uploading reports on
+  failure. `.github/dependabot.yml` groups weekly patch/minor updates for Bun and GitHub Actions.
