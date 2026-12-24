@@ -56,6 +56,14 @@ def parse_args():
     p.add_argument("--film-start", type=int, default=FRAME_START)
     p.add_argument("--film-end", type=int, default=FRAME_END - 1)
     p.add_argument("--film-out", default="", help="optional explicit mp4 path (used for parallel frame-range segments)")
+    p.add_argument(
+        "--film-mode",
+        choices=("stills", "movie"),
+        default="stills",
+        help="stills renders each frame via write_still=True (reliable on Blender 5.3 / Windows ARM64); movie uses animation=True",
+    )
+    p.add_argument("--film-frames-dir", default="", help="directory for per-frame PNGs in stills mode")
+    p.add_argument("--film-crf", type=int, default=16, help="x264 CRF for the stills-mode intermediate MP4")
     p.add_argument("--blend-out", default="", help="optional explicit .blend path so parallel jobs never share a file")
     p.add_argument("--only", default="", help="comma-separated plate ids for the plates task")
     return p.parse_args(argv)
@@ -386,20 +394,49 @@ def main():
         scene.frame_start = args.film_start
         scene.frame_end = args.film_end
         scene.render.fps = FPS
-        _set_video_output(scene)
-        scene.render.ffmpeg.format = "MPEG4"
-        scene.render.ffmpeg.codec = "H264"
-        try:
-            scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
-            scene.render.ffmpeg.ffmpeg_preset = "GOOD"
-            scene.render.ffmpeg.audio_codec = "NONE"
-        except Exception as exc:
-            print(f"[ENDPLATE] ffmpeg option warning: {exc}", flush=True)
         film_path = Path(args.film_out).resolve() if args.film_out else film_dir / "endplate-loop.mp4"
         film_path.parent.mkdir(parents=True, exist_ok=True)
-        scene.render.filepath = str(film_path)
         t0 = time.time()
-        bpy.ops.render.render(animation=True)
+        if args.film_mode == "movie":
+            _set_video_output(scene)
+            scene.render.ffmpeg.format = "MPEG4"
+            scene.render.ffmpeg.codec = "H264"
+            try:
+                scene.render.ffmpeg.constant_rate_factor = "MEDIUM"
+                scene.render.ffmpeg.ffmpeg_preset = "GOOD"
+                scene.render.ffmpeg.audio_codec = "NONE"
+            except Exception as exc:
+                print(f"[ENDPLATE] ffmpeg option warning: {exc}", flush=True)
+            scene.render.filepath = str(film_path)
+            bpy.ops.render.render(animation=True)
+        else:
+            # Blender 5.3's EEVEE animation path intermittently tore frames on
+            # this Windows ARM64 machine (red speckle, blacked-out lighting)
+            # while single still renders from the same frame were clean. Render
+            # each frame through the still path, then encode the PNG sequence.
+            frames_dir = Path(args.film_frames_dir).resolve() if args.film_frames_dir else OUT_DIR / "film_frames"
+            frames_dir.mkdir(parents=True, exist_ok=True)
+            _set_image_output(scene)
+            total = args.film_end - args.film_start + 1
+            for frame in range(args.film_start, args.film_end + 1):
+                scene.frame_set(frame)
+                scene.render.filepath = str(frames_dir / f"frame_{frame:04d}.png")
+                bpy.ops.render.render(write_still=True)
+                print(
+                    f"[ENDPLATE] still {frame} ({frame - args.film_start + 1}/{total}) at {time.time() - t0:.1f}s",
+                    flush=True,
+                )
+            pattern = str(frames_dir / "frame_%04d.png")
+            subprocess.run(
+                [
+                    "ffmpeg", "-y", "-loglevel", "error",
+                    "-framerate", str(FPS), "-start_number", str(args.film_start),
+                    "-i", pattern, "-frames:v", str(total), "-an",
+                    "-c:v", "libx264", "-preset", "slow", "-crf", str(args.film_crf),
+                    "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(film_path),
+                ],
+                check=True,
+            )
         print(f"[ENDPLATE] film rendered in {time.time() - t0:.1f}s -> {film_path}", flush=True)
         _set_image_output(scene)
         scene.frame_set(0)
