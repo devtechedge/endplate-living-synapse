@@ -19,9 +19,9 @@ export function Effects() {
     <EffectComposer multisampling={0} enableNormalPass={false}>
       <Bloom
         mipmapBlur
-        luminanceThreshold={0.68}
+        luminanceThreshold={0.72}
         luminanceSmoothing={0.25}
-        intensity={0.5}
+        intensity={0.42}
         radius={0.7}
       />
       {!reducedMotion && !mobile ? (
