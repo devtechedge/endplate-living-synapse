@@ -14,7 +14,7 @@ working directory (`endplate-living-synapse/`) and can be re-run from a clean ch
 | GPU | Hardware WebGL via ANGLE/D3D11 in headless Chromium (`--use-angle=d3d11 --ignore-gpu-blocklist --enable-gpu`) |
 | Blender | 5.3.1 (hash `6dba84d904e6`), headless `-b --factory-startup` |
 | FFmpeg | 8.1.1-full_build (gyan.dev) |
-| Bun / Node | 1.4.4 / 22.23.4 |
+| Bun / Node | 1.4.4 / 24.22.1 (GitHub Actions workflow uses Node 22) |
 | Vite / React / TypeScript | 7.x / 19.3.1 / 5.9.3 |
 | Three.js / R3F / Drei | 0.187 / 9.8.2 / 10.7.9 |
 | Vitest / Playwright | 4.1.12 / 1.66.1 |
@@ -32,15 +32,15 @@ working directory (`endplate-living-synapse/`) and can be re-run from a clean ch
 | `node scripts/run-blender.mjs --tasks export --out public/specimen` | GLB + 4 JSON + manifest | 2.7 s (scene build, no renders) |
 | `node scripts/finalize-film.mjs public/specimen/film/endplate-loop.mp4` | see §5 | 2.8 s |
 | `bun run test:e2e` (builds, then Playwright against local `vite preview`) | 9 passed, 9 skipped (18 tests), exit 0 | 49.0 s (tests), 63.8 s with prebuild |
-| `E2E_LOW_QUALITY=1 E2E_SOFTWARE_GL=1 bun run test:e2e` (CI-equivalent software WebGL) | 9 passed, 9 skipped (18 tests), exit 0 | 223.5 s (tests), 3.5 min reported by Playwright |
-| `E2E_BASE_URL=https://endplate-living-synapse.vercel.app bunx playwright test` | 9 passed, 9 skipped (18 tests), exit 0 | 50.7 s |
+| `E2E_LOW_QUALITY=1 E2E_SOFTWARE_GL=1 bun run test:e2e` (CI-equivalent software WebGL) | 9 passed, 9 skipped (18 tests), exit 0 | 242.5 s including prebuild; 3.8 min reported by Playwright |
+| `E2E_BASE_URL=https://endplate-living-synapse.vercel.app bunx playwright test` | 9 passed, 9 skipped (18 tests), exit 0 | 53.2 s |
 | `bunx vercel deploy --prod --yes` | Ready, aliased to production | 21.5 s including build |
 
 ### Production bundle (`bun run build`)
 
 | Chunk | Raw | Gzip |
 | --- | --- | --- |
-| `assets/index-*.js` (app shell) | 68.71 kB | 23.28 kB |
+| `assets/index-*.js` (app shell) | 68.91 kB | 23.39 kB |
 | `assets/react-vendor-*.js` (react, react-dom, scheduler, zustand) | 224.66 kB | 70.20 kB |
 | `assets/three-vendor-*.js` (three, three-stdlib, R3F, postprocessing, troika, maath) | 1,247.13 kB | 377.08 kB |
 | `assets/index-*.css` | 32.92 kB | 7.28 kB |
@@ -151,7 +151,7 @@ suite can never run against a stale `dist/`. Raw log of the run, including every
 
 For software-WebGL CI, `?quality=low` (`src/quality.ts`) skips the post-processing chain and caps the DPR
 at 1; the scene still renders the GLB and runs every interaction. The same suite with
-`E2E_LOW_QUALITY=1 E2E_SOFTWARE_GL=1` passed 9/9 (9 skipped) in 3.5 minutes on Windows SwiftShader; raw log:
+`E2E_LOW_QUALITY=1 E2E_SOFTWARE_GL=1` passed 9/9 (9 skipped) in 3.8 minutes on Windows SwiftShader; raw log:
 [`docs/qa/software-gl-e2e.txt`](qa/software-gl-e2e.txt). The GitHub Actions workflow sets
 `E2E_LOW_QUALITY=1` on `ubuntu-latest` (software WebGL) and raises the per-test timeout to 180 s.
 
@@ -214,8 +214,9 @@ construction; the last encoded frame is 287 and its mean absolute luma differenc
 - Production URL: <https://endplate-living-synapse.vercel.app>
 - Vercel project: `endplate-living-synapse` (scope `devtechedge` / team `devtechedge1`), production
   deployment aliased to the URL above.
-- Latest production deployment: `https://endplate-living-synapse-q1efu5xfq-devtechedge1.vercel.app`,
-  alias `https://endplate-living-synapse.vercel.app` (Ready in 21 s).
+- Latest production deployment: `https://endplate-living-synapse-63kdx8a7y-devtechedge1.vercel.app`
+  (`dpl_6PqHBgNfwAtuwziAKaKubhoW6pU6`, auto-deployed from `main` at c524373), alias
+  `https://endplate-living-synapse.vercel.app`. The final commit after it changed only tests and docs.
 - Vercel project settings checked through `vercel api`: framework `vite`, install `bun install
   --frozen-lockfile`, build `bun run build`, output `dist`, `rootDirectory` null,
   `gitProviderOptions.createDeployments = "enabled"`, `disableRepositoryDispatchEvents = false`,
@@ -227,7 +228,7 @@ construction; the last encoded frame is 287 and its mean absolute luma differenc
 | Path | Status | Content-Type | Cache-Control | Content-Length |
 | --- | --- | --- | --- | --- |
 | `/` | 200 | `text/html; charset=utf-8` | `public, max-age=0, must-revalidate` | 2,319 |
-| `/assets/index-BTYUz_TD.js` | 200 | `application/javascript; charset=utf-8` | `public, max-age=31536000, immutable` | 68,712 |
+| `/assets/index-BPi8vux_.js` | 200 | `application/javascript; charset=utf-8` | `public, max-age=31536000, immutable` | 68,912 |
 | `/assets/index-BnPm_E1K.css` | 200 | `text/css; charset=utf-8` | `public, max-age=31536000, immutable` | 32,924 |
 | `/specimen/endplate.glb` | 200 | `model/gltf-binary` | `public, max-age=600, stale-while-revalidate=86400` | 1,781,188 |
 | `/specimen/film/endplate-loop.mp4` | 200 (Range: 206, 1,024 bytes) | `video/mp4` | `public, max-age=600, stale-while-revalidate=86400` | 5,789,533 |
@@ -265,7 +266,7 @@ $ $env:E2E_BASE_URL='https://endplate-living-synapse.vercel.app'; $env:QA_SHOT_P
 Running 18 tests using 2 workers
 ...
   9 skipped
-  9 passed (50.7s)
+  9 passed (53.2s)
 ```
 
 Exit code 0. Raw log: [`docs/qa/live-e2e.txt`](qa/live-e2e.txt). Live captures from this run include
@@ -299,7 +300,7 @@ Extra live playback check (not part of the Playwright suite): opened the live At
 | Unit tests cover the pure timeline, store and theme | verified | 34 passing in §2 |
 | Live deployment serves app, GLB, plates, film with security headers | verified | §6 curl table + live E2E log `docs/qa/live-e2e.txt` |
 | GitHub About description is 330-340 characters | verified | API reports 339 characters plus homepage and 10 topics |
-| GitHub Actions CI green, including Playwright | verified | see the CI runs recorded in §10 |
+| GitHub Actions CI green, including Playwright | verified | [run 51621197080](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51621197080), 5m34s, all steps green |
 | First meaningful frame ≤ 3 s on broadband | **unverified** | not measured on a throttled connection; only local headless load time observed |
 | 60 fps interaction on mid-range hardware | **unverified** | headless Chromium is not a valid FPS benchmark; not claimed |
 | Long tasks > 200 ms after load | **unverified** | no PerformanceObserver capture was recorded |
@@ -376,14 +377,30 @@ node scripts/finalize-film.mjs public/specimen/film/endplate-loop.mp4
 
 ## 10. CI and release
 
-The GitHub Actions workflow `CI` runs typecheck, unit tests and the production build on every push to
-`main`.
+The GitHub Actions workflow `CI` runs install, typecheck, unit tests, production build, Playwright
+Chromium install and the full E2E suite on every push to `main` (Node 22, `ubuntu-latest`, software WebGL
+with `E2E_LOW_QUALITY=1`).
 
-- **CI run for the release code:** [run 51601061965](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51601061965)
-  on `main` at commit `90fbf79` - conclusion `success`, with the Typecheck, Unit tests and Production
-  build steps all green. A following docs-only commit records this result; its run is listed in Actions.
-- **GitHub release:** [v1.0.0](https://github.com/devtechedge/endplate-living-synapse/releases/tag/v1.0.0)
-  with the live URL, asset table, rebuild instructions and verification summary.
-- **Repository metadata:** public `devtechedge/endplate-living-synapse`, description set, homepage set to
-  <https://endplate-living-synapse.vercel.app>, topics: `biology`, `blender`, `neuromuscular-junction`,
-  `neuroscience`, `procedural-3d`, `react-three-fiber`, `threejs`, `typescript`, `vite`, `webgl`.
+- **Software-WebGL CI history:** [run 51617079957](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51617079957)
+  on `87b8ff0` failed because the unmodified suite timed out under SwiftShader;
+  [run 51619825681](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51619825681) on
+  `c524373` failed only the stage-jump timing assertion (3.2 s measured against 3.0 s expected). Fixed by
+  the `?quality=low` software-WebGL mode in `c524373` and pausing before the stage jump in `7c323cb`.
+- **Green CI run for the release code:** [run 51621197080](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51621197080)
+  on `main` at `7c323cb` - conclusion `success`; Typecheck, Unit tests, Production build, Install
+  Playwright Chromium and End-to-end tests all green in 5m34s. Any docs-only commit after it has its own
+  run in Actions.
+- **Earlier green CI runs:** [run 51601061965](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51601061965)
+  on `90fbf79` and [run 51601251515](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51601251515)
+  on `f7d9341`.
+- **GitHub releases:** [v1.0.0](https://github.com/devtechedge/endplate-living-synapse/releases/tag/v1.0.0)
+  at `f7d9341` (first complete shipped loop), and
+  [v1.0.1](https://github.com/devtechedge/endplate-living-synapse/releases/tag/v1.0.1) for the Phase A/B
+  presentation, theme, security, CI and documentation pass.
+- **Repository metadata:** public `devtechedge/endplate-living-synapse`; About description 339
+  characters; homepage <https://endplate-living-synapse.vercel.app>; topics: `biology`, `blender`,
+  `neuromuscular-junction`, `neuroscience`, `procedural-3d`, `react-three-fiber`, `threejs`,
+  `typescript`, `vite`, `webgl`.
+- **Dependabot:** weekly `bun` and `github-actions` patch/minor groups, major updates ignored, no
+  auto-merge. `three` and `@types/three` minor/patch updates are also ignored because Three.js uses 0.x
+  minor releases for API changes; the first generated PR (#1, three 0.188.0) was closed.

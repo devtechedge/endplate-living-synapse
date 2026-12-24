@@ -13,6 +13,11 @@ updates:
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # Three.js uses 0.x minor releases for API changes; upgrade deliberately.
+      - dependency-name: "three"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: "@types/three"
+        update-types: ["version-update:semver-minor", "version-update:semver-patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
