@@ -175,6 +175,10 @@ test.describe("desktop specimen", () => {
     await page.getByRole("button", { name: "0.25×", exact: true }).click();
     await expect(page.locator(".dock__state")).toContainText("0.25×");
 
+    // Pause before jumping so a slow software-WebGL runner cannot advance the clock
+    // between the stage click and the readback (it once measured 3.2 s instead of 3.0 s).
+    await page.getByRole("button", { name: "Pause the loop" }).click();
+
     await page.getByRole("button", { name: /Ca²⁺ Influx/ }).click();
     await expect(page.locator(".strip__title")).toHaveText("Ca²⁺ Influx");
     expect(await scrubTime(page)).toBeCloseTo(3.0, 1);

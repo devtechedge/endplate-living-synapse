@@ -31,7 +31,7 @@ working directory (`endplate-living-synapse/`) and can be re-run from a clean ch
 | `bun audit --production` / `bun audit` | No vulnerabilities found (68 production packages / 213 total) | < 0.3 s |
 | `node scripts/run-blender.mjs --tasks export --out public/specimen` | GLB + 4 JSON + manifest | 2.7 s (scene build, no renders) |
 | `node scripts/finalize-film.mjs public/specimen/film/endplate-loop.mp4` | see §5 | 2.8 s |
-| `bun run test:e2e` (builds, then Playwright against local `vite preview`) | 9 passed, 9 skipped (18 tests), exit 0 | 48.5 s (tests), 63.2 s with prebuild |
+| `bun run test:e2e` (builds, then Playwright against local `vite preview`) | 9 passed, 9 skipped (18 tests), exit 0 | 49.0 s (tests), 63.8 s with prebuild |
 | `E2E_LOW_QUALITY=1 E2E_SOFTWARE_GL=1 bun run test:e2e` (CI-equivalent software WebGL) | 9 passed, 9 skipped (18 tests), exit 0 | 223.5 s (tests), 3.5 min reported by Playwright |
 | `E2E_BASE_URL=https://endplate-living-synapse.vercel.app bunx playwright test` | 9 passed, 9 skipped (18 tests), exit 0 | 50.7 s |
 | `bunx vercel deploy --prod --yes` | Ready, aliased to production | 21.5 s including build |
@@ -141,7 +141,7 @@ $ bun run build
 Running 18 tests using 2 workers
 ...
   9 skipped
-  9 passed (48.5s)
+  9 passed (49.0s)
 ```
 
 Exit code 0. The 18 tests are the 9 scenarios run against both projects; each scenario is skipped in the
