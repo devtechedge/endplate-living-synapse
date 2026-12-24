@@ -53,7 +53,10 @@ def parse_args():
     p.add_argument("--plate-samples", type=int, default=64)
     p.add_argument("--film-samples", type=int, default=12)
     p.add_argument("--film-res", default="1920x1080")
+    p.add_argument("--film-start", type=int, default=FRAME_START)
     p.add_argument("--film-end", type=int, default=FRAME_END - 1)
+    p.add_argument("--film-out", default="", help="optional explicit mp4 path (used for parallel frame-range segments)")
+    p.add_argument("--blend-out", default="", help="optional explicit .blend path so parallel jobs never share a file")
     p.add_argument("--only", default="", help="comma-separated plate ids for the plates task")
     return p.parse_args(argv)
 
@@ -350,7 +353,8 @@ def main():
 
     # Save the .blend early so it is available even if a render fails.
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    blend_path = OUT_DIR / "endplate.blend"
+    blend_path = Path(args.blend_out).resolve() if args.blend_out else OUT_DIR / "endplate.blend"
+    blend_path.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     print(f"[ENDPLATE] saved {blend_path}", flush=True)
 
@@ -379,7 +383,7 @@ def main():
         set_resolution(scene, args.film_res)
         configure_eevee(scene, args.film_samples)
         ctx["haze"].hide_render = True
-        scene.frame_start = 0
+        scene.frame_start = args.film_start
         scene.frame_end = args.film_end
         scene.render.fps = FPS
         _set_video_output(scene)
@@ -391,7 +395,8 @@ def main():
             scene.render.ffmpeg.audio_codec = "NONE"
         except Exception as exc:
             print(f"[ENDPLATE] ffmpeg option warning: {exc}", flush=True)
-        film_path = film_dir / "endplate-loop.mp4"
+        film_path = Path(args.film_out).resolve() if args.film_out else film_dir / "endplate-loop.mp4"
+        film_path.parent.mkdir(parents=True, exist_ok=True)
         scene.render.filepath = str(film_path)
         t0 = time.time()
         bpy.ops.render.render(animation=True)
