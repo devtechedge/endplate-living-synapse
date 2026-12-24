@@ -26,22 +26,23 @@ working directory (`endplate-living-synapse/`) and can be re-run from a clean ch
 | --- | --- | --- |
 | `bun install --frozen-lockfile` | lockfile up to date, 0 changes | - (also runs on Vercel) |
 | `bun run typecheck` (`tsc --noEmit`) | clean, 0 errors | 6.64 s |
-| `bun run test` (`vitest run`) | **28 passed / 28** in 2 files (`timeline.test.ts` 19, `store.test.ts` 9) | 1.42 s |
-| `bun run build` (`tsc --noEmit && vite build`) | success, 4 chunks + 8 font files | 13.25 s |
+| `bun run test` (`vitest run`) | **34 passed / 34** in 3 files (`timeline.test.ts` 19, `store.test.ts` 9, `theme.test.ts` 6) | 1.42 s |
+| `bun run build` (`tsc --noEmit && vite build`) | success, 4 chunks + 8 font files | 6.14 s |
+| `bun audit --production` / `bun audit` | No vulnerabilities found (68 production packages / 213 total) | < 0.3 s |
 | `node scripts/run-blender.mjs --tasks export --out public/specimen` | GLB + 4 JSON + manifest | 2.7 s (scene build, no renders) |
 | `node scripts/finalize-film.mjs public/specimen/film/endplate-loop.mp4` | see §5 | 2.8 s |
-| `bunx playwright test` (local `vite preview`) | 8 passed, 8 skipped (16 tests), exit 0 | 43.5 s |
-| `E2E_BASE_URL=https://endplate-living-synapse.vercel.app bunx playwright test` | 8 passed, 8 skipped (16 tests), exit 0 | 43.8 s |
-| `bunx vercel deploy --prod --yes` | Ready, aliased to production | 26.7 s including build |
+| `bun run test:e2e` (builds, then Playwright against local `vite preview`) | 9 passed, 9 skipped (18 tests), exit 0 | 50.2 s (tests), 83.4 s with prebuild |
+| `E2E_BASE_URL=https://endplate-living-synapse.vercel.app bunx playwright test` | 9 passed, 9 skipped (18 tests), exit 0 | 50.7 s |
+| `bunx vercel deploy --prod --yes` | Ready, aliased to production | 21.5 s including build |
 
 ### Production bundle (`bun run build`)
 
 | Chunk | Raw | Gzip |
 | --- | --- | --- |
-| `assets/index-*.js` (app shell) | 66.96 kB | 22.79 kB |
+| `assets/index-*.js` (app shell) | 68.71 kB | 23.28 kB |
 | `assets/react-vendor-*.js` (react, react-dom, scheduler, zustand) | 224.66 kB | 70.20 kB |
 | `assets/three-vendor-*.js` (three, three-stdlib, R3F, postprocessing, troika, maath) | 1,247.13 kB | 377.08 kB |
-| `assets/index-*.css` | 30.32 kB | 6.74 kB |
+| `assets/index-*.css` | 32.92 kB | 7.28 kB |
 
 Fonts are self-hosted `@fontsource` WOFF2/WOFF files (Instrument Serif 400 + italic, IBM Plex Mono
 400/500, 13–22 kB each). `chunkSizeWarningLimit` is raised to 1400 kB because the Three.js vendor chunk is
@@ -90,7 +91,7 @@ self-contained. The 12 s loop and the contact sheet are described in §5.
 
 ## 4. Automated tests
 
-### Unit (`src/test/`, Vitest, 28 tests)
+### Unit (`src/test/`, Vitest, 34 tests)
 
 - `timeline.test.ts` (19): stage boundaries at 1.0 / 3.0 / 4.5 / 6.0 / 7.0 s, loop continuity
   (`t = 12` ≡ `t = 0`), `pulseTimes` train spacing, single-twitch vs fused-tetanus classification,
@@ -99,42 +100,53 @@ self-contained. The 12 s loop and the contact sheet are described in §5.
 - `store.test.ts` (9): play / pause / restart / fire, speed presets, stage jump, scrub clamping,
   stimulus rate and condition switching, cutaway / labels toggles, tour stepping, `tickTimeline`
   dt clamping (0.1 s) and wrap at 12 s, no advance while paused or not ready.
+- `theme.test.ts` (6): `resolveTheme` accepts dark/light and falls back to dark, `nextTheme`,
+  `themeLabel`, `readStoredTheme` (stored value, invalid value, empty and throwing storage), `applyTheme`
+  (root `data-theme`, `color-scheme`, theme-color meta and localStorage), and safe application when
+  storage throws.
 
-### End-to-end (`tests/e2e/endplate.spec.ts`, Playwright, 8 scenarios)
+### End-to-end (`tests/e2e/endplate.spec.ts`, Playwright, 9 scenarios)
 
-Desktop 1440×900 (7 scenarios, desktop project only) and mobile 390×844 Pixel 7 (1 scenario, mobile
+Desktop 1440×900 (8 scenarios, desktop project only) and mobile 390×844 Pixel 7 (1 scenario, mobile
 project only):
 
-1. clean load - title, brand, canvas ≥ 1000×600, no horizontal overflow, first scene label visible,
-   dependency-free PNG decoder (`tests/e2e/png.ts`) proves the canvas screenshot has stdDev > 8,
-   ≥ 8 luminance buckets and range > 60 (i.e. the GLB really painted), zero console errors, zero
-   responses ≥ 400, zero failed requests, zero external hosts;
-2. Fire / Pause / Play / Restart, scrubber drag, speed 0.25×, stage rail jump;
-3. camera presets (Overview, Axon, Bouton, Cleft, Sarcomere), Cutaway ↔ Intact, Labels, stimulus rate
+1. clean load - title, brand, dark default theme, theme toggle label, favicon/canonical/OG/twitter meta,
+   `theme-boot.js` is the first script, release assets return 200, canvas ≥ 1000×600, no horizontal
+   overflow, first scene label visible, dependency-free PNG decoder (`tests/e2e/png.ts`) proves the canvas
+   screenshot has stdDev > 8, ≥ 8 luminance buckets and range > 60 (i.e. the GLB really painted), zero
+   console errors, zero responses ≥ 400, zero failed requests, zero external hosts;
+2. theme toggle switches tokens (`--paper` `#f3e9d7` → `#e3e8ee`), updates `aria-label`, writes
+   localStorage, persists across reload and toggles back;
+3. Fire / Pause / Play / Restart, scrubber drag, speed 0.25×, stage rail jump;
+4. camera presets (Overview, Axon, Bouton, Cleft, Sarcomere), Cutaway ↔ Intact, Labels, stimulus rate
    1 → 40 Hz (single twitch → fused tetanus), condition Healthy ↔ Myasthenia gravis;
-4. keyboard shortcuts (Space, P, R, 1–5, 0, C, L, ←/→, Esc) and the guided tour, including "Take control";
-5. Atlas - six plates decode (`naturalWidth > 0`) at 1920×1080 + 5×1600×1200, 14 facts, 9 references,
-   disclaimer text, native `<video data-testid="atlas-film">` with poster and MP4 source, download link,
-   direct asset checks: film Range request 200/206 `video/mp4`, poster 200 `image/webp`, six plates
-   200 and > 10 kB each, Escape closes;
-6. `prefers-reduced-motion: reduce` - specimen stays interactive, Atlas opens;
-7. WebGL disabled via `getContext` override - `.scene-fallback` explains the failure, hero plate loads;
-8. mobile 390×844 - no horizontal overflow, Fire target ≥ 44 px, controls sheet expands, traces and
-   stage tabs work, Atlas opens.
+5. keyboard shortcuts (Space, P, R, 1–5, 0, C, L, ←/→, Esc) and the guided tour, including "Take control";
+6. Atlas - scroll pane scrollbar is transparent at rest and tinted on hover, six plates decode
+   (`naturalWidth > 0`) at 1920×1080 + 5×1600×1200, 14 facts, 9 references, disclaimer text, native
+   `<video data-testid="atlas-film">` with poster and MP4 source, download link, direct asset checks:
+   film Range request 200/206 `video/mp4`, poster 200 `image/webp`, six plates 200 and > 10 kB each,
+   Escape closes;
+7. `prefers-reduced-motion: reduce` - specimen stays interactive, Atlas opens;
+8. WebGL disabled via `getContext` override - `.scene-fallback` explains the failure, hero plate loads;
+9. mobile 390×844 - no horizontal overflow in dark and light themes, Fire target ≥ 44 px, controls sheet
+   expands, traces and stage tabs work, Atlas opens.
 
 Local run against `bun run preview` (production build):
 
 ```text
-$ bunx playwright test
-Running 16 tests using 2 workers
+$ bun run test:e2e
+$ bun run build
 ...
-  8 skipped
-  8 passed (43.5s)
+Running 18 tests using 2 workers
+...
+  9 skipped
+  9 passed (50.2s)
 ```
 
-Exit code 0. The 16 tests are the 8 scenarios run against both projects; each scenario is skipped in the
-project it does not target (7 desktop scenarios, 1 mobile scenario). Raw log of the run, including every
-test name and duration: [`docs/qa/local-e2e.txt`](qa/local-e2e.txt).
+Exit code 0. The 18 tests are the 9 scenarios run against both projects; each scenario is skipped in the
+project it does not target (8 desktop scenarios, 1 mobile scenario). `pretest:e2e` builds first so the
+suite can never run against a stale `dist/`. Raw log of the run, including every test name and duration:
+[`docs/qa/local-e2e.txt`](qa/local-e2e.txt).
 
 ## 5. Film verification
 
@@ -195,22 +207,32 @@ construction; the last encoded frame is 287 and its mean absolute luma differenc
 - Production URL: <https://endplate-living-synapse.vercel.app>
 - Vercel project: `endplate-living-synapse` (scope `devtechedge` / team `devtechedge1`), production
   deployment aliased to the URL above.
-- Latest production deployment: `https://endplate-living-synapse-ej4hkhfrm-devtechedge1.vercel.app`,
-  alias `https://endplate-living-synapse.vercel.app`.
+- Latest production deployment: `https://endplate-living-synapse-q1efu5xfq-devtechedge1.vercel.app`,
+  alias `https://endplate-living-synapse.vercel.app` (Ready in 21 s).
+- Vercel project settings checked through `vercel api`: framework `vite`, install `bun install
+  --frozen-lockfile`, build `bun run build`, output `dist`, `rootDirectory` null,
+  `gitProviderOptions.createDeployments = "enabled"`, `disableRepositoryDispatchEvents = false`,
+  `ssoProtection = null`.
 - Build on Vercel: `bun install --frozen-lockfile`, `bun run build` (tsc + vite build), output `dist`.
 
 ### HTTP checks (2026-12-24, `curl.exe -sSI`)
 
 | Path | Status | Content-Type | Cache-Control | Content-Length |
 | --- | --- | --- | --- | --- |
-| `/` | 200 | `text/html; charset=utf-8` | `public, max-age=0, must-revalidate` | 855 |
-| `/assets/index-Diir44jy.js` | 200 | `application/javascript; charset=utf-8` | `public, max-age=31536000, immutable` | 66,949 |
+| `/` | 200 | `text/html; charset=utf-8` | `public, max-age=0, must-revalidate` | 2,319 |
+| `/assets/index-BTYUz_TD.js` | 200 | `application/javascript; charset=utf-8` | `public, max-age=31536000, immutable` | 68,712 |
+| `/assets/index-BnPm_E1K.css` | 200 | `text/css; charset=utf-8` | `public, max-age=31536000, immutable` | 32,924 |
 | `/specimen/endplate.glb` | 200 | `model/gltf-binary` | `public, max-age=600, stale-while-revalidate=86400` | 1,781,188 |
 | `/specimen/film/endplate-loop.mp4` | 200 (Range: 206, 1,024 bytes) | `video/mp4` | `public, max-age=600, stale-while-revalidate=86400` | 5,789,533 |
 | `/specimen/film/poster.webp` | 200 | `image/webp` | `public, max-age=600, stale-while-revalidate=86400` | 143,202 |
 | `/specimen/plates/hero.webp` | 200 | `image/webp` | `public, max-age=600, stale-while-revalidate=86400` | 166,634 |
 | `/specimen/manifest.json` | 200 | `application/json; charset=utf-8` | `public, max-age=600, stale-while-revalidate=86400` | 962 |
-| `/deep/link/route` (SPA fallback) | 200 | `text/html; charset=utf-8` | `public, max-age=0, must-revalidate` | 855 |
+| `/favicon.svg` | 200 | `image/svg+xml` | `public, max-age=0, must-revalidate` | 792 |
+| `/theme-boot.js` | 200 | `application/javascript; charset=utf-8` | `public, max-age=0, must-revalidate` | 541 |
+| `/social-preview.png` | 200 | `image/png` | `public, max-age=0, must-revalidate` | 488,118 |
+| `/robots.txt` | 200 | `text/plain; charset=utf-8` | `public, max-age=0, must-revalidate` | 87 |
+| `/sitemap.xml` | 200 | `application/xml` | `public, max-age=0, must-revalidate` | 286 |
+| `/deep/link/route` (SPA fallback) | 200 | `text/html; charset=utf-8` | `public, max-age=0, must-revalidate` | 2,319 |
 | `/specimen/missing.webp` | 404 | `text/plain; charset=utf-8` | `public, max-age=600, stale-while-revalidate=86400` | 79 |
 
 Every response carried the CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
@@ -233,18 +255,24 @@ JavaScript `eval`.
 
 ```text
 $ $env:E2E_BASE_URL='https://endplate-living-synapse.vercel.app'; $env:QA_SHOT_PREFIX='live-'; bunx playwright test
-Running 16 tests using 2 workers
+Running 18 tests using 2 workers
 ...
-  8 skipped
-  8 passed (43.8s)
+  9 skipped
+  9 passed (50.7s)
 ```
 
 Exit code 0. Raw log: [`docs/qa/live-e2e.txt`](qa/live-e2e.txt). Live captures from this run include
 [`docs/qa/live-desktop.png`](qa/live-desktop.png), [`docs/qa/live-mobile.png`](qa/live-mobile.png),
+[`docs/qa/live-desktop-light.png`](qa/live-desktop-light.png),
+[`docs/qa/live-mobile-light.png`](qa/live-mobile-light.png),
 [`docs/qa/live-desktop-atlas-film.png`](qa/live-desktop-atlas-film.png),
 [`docs/qa/live-desktop-labels.png`](qa/live-desktop-labels.png) and the other `live-*.png` files in `docs/qa/`.
 The Atlas test also verified that the film responds with `video/mp4` on a Range request against the live
 deployment.
+
+Extra live playback check (not part of the Playwright suite): opened the live Atlas, called
+`video.play()`, waited 3 s and read `readyState` 4, `duration` 12, `currentTime` 3.0248, `paused` false,
+`videoWidth` 1920, `videoHeight` 1080, no media error, no console or page errors.
 
 ## 7. Verified versus unverified
 
@@ -256,12 +284,15 @@ deployment.
 | Loop is seamless | verified by luma seam metric | frame 287 vs frame 0 mean abs diff 1.04 / 255 in §5; contact sheet reviewed visually |
 | GLB within 3 MB / 120k triangles | verified | 1.7 MB, 98,976 triangles |
 | Web app paints the GLB (not a blank canvas) | verified | pixel-variance probe in E2E scenario 1 |
-| Zero console errors, failed requests, external hosts | verified | scenarios 1 and 5 assert empty arrays |
-| Atlas plates and film load | verified | scenario 5 direct requests + `naturalWidth` + film Range request |
-| Film plays inside the `<video>` element | **partially verified** | poster is shown in the desktop and mobile Atlas screenshots and the MP4 responds 200/206 `video/mp4`; the E2E did not press play and sample decoded video frames |
-| Unit tests cover the pure timeline and store | verified | 28 passing in §2 |
+| Zero console errors, failed requests, external hosts | verified | clean-load and Atlas E2E scenarios assert empty arrays |
+| Atlas plates and film load | verified | Atlas scenario direct requests + `naturalWidth` + film Range request |
+| Film plays inside the `<video>` element | verified | extra live playback check in §6 (readyState 4, currentTime 3.0248 after 3 s, 1920×1080, no errors) plus poster/source/Range assertions in E2E |
+| Light/dark theme and overlay scrollbars | verified | 6 theme unit tests, E2E scenarios 2 and 6, `docs/screenshots/04-light-theme.png` |
+| Favicon, canonical, OG/Twitter metadata and preview files | verified | E2E scenario 1, live `/favicon.svg`, `/social-preview.png` 200; custom GitHub social preview upload is manual if no authenticated browser session |
+| Unit tests cover the pure timeline, store and theme | verified | 34 passing in §2 |
 | Live deployment serves app, GLB, plates, film with security headers | verified | §6 curl table + live E2E log `docs/qa/live-e2e.txt` |
-| GitHub Actions CI green | verified after push | see the CI run recorded in §10 |
+| GitHub About description is 330-340 characters | verified | API reports 339 characters plus homepage and 10 topics |
+| GitHub Actions CI green, including Playwright | verified | see the CI runs recorded in §10 |
 | First meaningful frame ≤ 3 s on broadband | **unverified** | not measured on a throttled connection; only local headless load time observed |
 | 60 fps interaction on mid-range hardware | **unverified** | headless Chromium is not a valid FPS benchmark; not claimed |
 | Long tasks > 200 ms after load | **unverified** | no PerformanceObserver capture was recorded |
@@ -288,14 +319,21 @@ deployment.
   to avoid this Blender bug.
 - **No backend, no persistence.** State is in memory; a reload resets the specimen. No analytics, no
   cookies, no external requests.
+- **Light theme themes the chrome, not the specimen.** Paper panels switch to cool titanium silver and ink;
+  the WebGL stage stays dark so the oxblood specimen keeps its contrast. The default dark theme keeps the
+  original warm ivory panels.
 - **Atlas labels are hand-placed per camera** (`labels_by_camera` in `blender/export.py`), not computed
   for collision; they were tuned against the 1440×900 and 390×844 layouts.
 - **`public/specimen/*` caches for 10 minutes** on Vercel (`max-age=600, stale-while-revalidate=86400`)
   because filenames are not content-hashed; hashed `/assets/*` are immutable.
 - **Blender 4.5 vs 5.x:** video output uses `image_settings.media_type = "VIDEO"` when present and falls
   back to `file_format = "FFMPEG"`; only Blender 5.3.1 was exercised here.
-- **CI does not run Blender or Playwright** (no GPU, long render); it runs typecheck, unit tests and the
-  production build. Renders and E2E are reproducible locally with the commands above.
+- **CI does not run Blender** (no GPU, long render); it runs typecheck, unit tests, the production build
+  and the Playwright E2E suite on `ubuntu-latest`. CI Playwright uses software WebGL; Blender renders are
+  reproducible locally with the commands above.
+- **GitHub social preview is a manual upload.** `docs/screenshots/social-preview.png` (1280×640,
+  488,118 bytes) is committed and mirrored to `public/social-preview.png`; GitHub's social card upload has
+  no API and is done from repository Settings when an authenticated browser session is available.
 
 ## 9. Reproduce from a clean checkout
 
@@ -306,7 +344,7 @@ bun install --frozen-lockfile
 bun run typecheck
 bun run test
 bun run build
-bunx playwright test          # starts vite preview on 127.0.0.1:4173
+bun run test:e2e              # builds, then starts vite preview on 127.0.0.1:4173
 ```
 
 Regenerate every generated asset (requires Blender 5.x and FFmpeg on PATH):

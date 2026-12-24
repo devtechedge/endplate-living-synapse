@@ -127,7 +127,18 @@ film is only shown when a `HEAD` request confirms it exists.
 - **`ui/`.** `TopBar`, `CameraChips`, `StageRail` + `MobileStageTabs`, `SignalStrip` (three SVG traces,
   scrubber, stage caption, status pills), `ControlDock` (Fire, play/pause, restart, speed, stimulus rate,
   condition, cutaway, labels, reset, tour), `AtlasDrawer` (six plates, motion study video, 14 facts, 9
-  references, shortcuts, disclaimer), `LoadingOverlay`, `ErrorBoundary`, `SceneFallback`, `TourBadge`.
+  references, shortcuts, disclaimer), `ThemeToggle`, `LoadingOverlay`, `ErrorBoundary`, `SceneFallback`,
+  `TourBadge`.
+- **`theme.ts` and `public/theme-boot.js`.** The theme is persisted as `endplate-theme` in localStorage.
+  `/theme-boot.js` is a classic same-origin script loaded in `<head>` before the stylesheet and bundle; it
+  sets `data-theme` on `<html>` and updates `theme-color` before first paint, so there is no FOUC and the
+  default stays dark even when storage is blocked. `src/theme.ts` holds the pure helpers (`resolveTheme`,
+  `nextTheme`, `readStoredTheme`, `applyTheme`, `themeLabel`, `THEME_COLORS`) with unit tests. The default
+  dark theme uses warm ivory paper over the oxblood stage; `html[data-theme="light"]` switches the chrome to
+  cool titanium silver plus ink while keeping the specimen stage dark.
+- **Overlay scrollbars.** Global CSS gives every inner scrolling pane (for example `.atlas__body`) a
+  transparent `scrollbar-color` at rest and a thin steel thumb on `:hover` or `:focus-within` of that pane.
+  `html` and `body` are excluded so the document bar is never always-on.
 - **`App.tsx`.** Owns data loading, the single `requestAnimationFrame` clock, reduced-motion media query,
   guided-tour timer and the global keyboard map (Space, P, R, ←/→, 1–5, 0, C, L, Esc). Falls back to
   `SceneFallback` if WebGL 2 cannot start and to a boot-error card if the JSON fails to load.
@@ -147,18 +158,27 @@ film is only shown when a `HEAD` request confirms it exists.
   WebAssembly module (without it, production logged a CSP `pageerror` even though the scene still painted),
   plus nosniff, frame denial, referrer policy, permissions policy, COOP, HSTS. No external host is allowed
   by the CSP, and the app makes none. (An earlier rewrite using a negative lookahead never matched on Vercel
-  and was replaced.) `.vercelignore` keeps the upload to the web app (5.6 MB) instead of 39.8 MB.
+  and was replaced.) `.vercelignore` keeps the upload to the web app instead of 39.8 MB.
 - **No secrets, no backend.** Environment variables are not used at runtime.
+- **Vercel project** `endplate-living-synapse` (scope `devtechedge1`) has `gitProviderOptions.createDeployments:
+  "enabled"`, `disableRepositoryDispatchEvents: false`, `ssoProtection: null`, and the production alias
+  `https://endplate-living-synapse.vercel.app`. `index.html` declares the canonical URL, favicon, Open
+  Graph and Twitter metadata pointing to the live `/social-preview.png`.
 
 ## 5. Testing
 
-- **Vitest** (`src/test/`): 28 tests covering stage boundaries, loop seam, stimulus train, twitch vs
-  tetanus, myasthenia scaling, receptor activation window, trace generation, store actions, tour stepping
-  and clock behaviour.
-- **Playwright** (`tests/e2e/endplate.spec.ts`): 8 scenarios (7 desktop-only + 1 mobile-only) on desktop
+- **Vitest** (`src/test/`): 34 tests covering stage boundaries, loop seam, stimulus train, twitch vs
+  tetanus, myasthenia scaling, receptor activation window, trace generation, store actions, tour stepping,
+  clock behaviour and theme resolution, persistence and application.
+- **Playwright** (`tests/e2e/endplate.spec.ts`): 9 scenarios (8 desktop-only + 1 mobile-only) on desktop
   1440×900 and mobile 390×844 - clean
   load with zero console errors, zero failed responses and zero external requests; a dependency-free PNG
-  decoder (`tests/e2e/png.ts`) proves the canvas contains real tonal variation; firing, pausing, scrubbing,
-  speed, stage jumps; camera presets, cutaway/intact, labels, stimulus rate, condition; keyboard shortcuts
-  and tour; Atlas plates decoding at full resolution plus film/poster/MP4 responses; reduced-motion mode;
-  a forced-WebGL-failure fallback; and the mobile bottom sheet, traces, tabs and Atlas.
+  decoder (`tests/e2e/png.ts`) proves the canvas contains real tonal variation; theme toggle persistence
+  and token change; release metadata and asset 200 checks; firing, pausing, scrubbing, speed, stage jumps;
+  camera presets, cutaway/intact, labels, stimulus rate, condition; keyboard shortcuts and tour; Atlas
+  overlay scrollbar hover state, plates decoding at full resolution plus film/poster/MP4 responses;
+  reduced-motion mode; a forced-WebGL-failure fallback; and the mobile bottom sheet, traces, tabs, Atlas
+  and light-theme fit.
+- **CI** (`.github/workflows/ci.yml`, Node 22) runs install, typecheck, unit tests, build, Playwright
+  Chromium install and the E2E suite, uploading reports on failure. `.github/dependabot.yml` groups weekly
+  patch/minor updates for Bun and GitHub Actions.

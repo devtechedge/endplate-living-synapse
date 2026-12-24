@@ -1,26 +1,28 @@
 
-Running 16 tests using 2 workers
+Running 18 tests using 2 workers
 
-(node:16616) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:8524) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-(node:19120) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:4620) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  -   2 [mobile-chromium] › tests\e2e\endplate.spec.ts:62:3 › desktop specimen › loads cleanly with painted WebGL, no errors, failed or external requests
-  -   3 [mobile-chromium] › tests\e2e\endplate.spec.ts:98:3 › desktop specimen › fires, pauses, scrubs, changes speed and jumps between stages
-  -   4 [mobile-chromium] › tests\e2e\endplate.spec.ts:133:3 › desktop specimen › camera presets, cutaway, labels, stimulus rate and condition all work
-  -   5 [mobile-chromium] › tests\e2e\endplate.spec.ts:185:3 › desktop specimen › keyboard shortcuts and guided tour respond
-  -   6 [mobile-chromium] › tests\e2e\endplate.spec.ts:211:3 › desktop specimen › Atlas opens, decodes six plates and the film, and closes with Escape
-  -   7 [mobile-chromium] › tests\e2e\endplate.spec.ts:276:3 › desktop specimen › reduced motion keeps the specimen interactive
-  -   8 [mobile-chromium] › tests\e2e\endplate.spec.ts:292:3 › desktop specimen › shows a graceful plate fallback when WebGL is unavailable
-  ok  1 [desktop-chromium] › tests\e2e\endplate.spec.ts:62:3 › desktop specimen › loads cleanly with painted WebGL, no errors, failed or external requests (10.6s)
-  ok  9 [mobile-chromium] › tests\e2e\endplate.spec.ts:320:3 › mobile specimen › loads, fits 390px, expands controls, shows traces and runs stage tabs (13.0s)
-  ok 10 [desktop-chromium] › tests\e2e\endplate.spec.ts:98:3 › desktop specimen › fires, pauses, scrubs, changes speed and jumps between stages (5.6s)
-  ok 11 [desktop-chromium] › tests\e2e\endplate.spec.ts:133:3 › desktop specimen › camera presets, cutaway, labels, stimulus rate and condition all work (10.4s)
-  ok 12 [desktop-chromium] › tests\e2e\endplate.spec.ts:185:3 › desktop specimen › keyboard shortcuts and guided tour respond (4.9s)
-  ok 13 [desktop-chromium] › tests\e2e\endplate.spec.ts:211:3 › desktop specimen › Atlas opens, decodes six plates and the film, and closes with Escape (5.6s)
-  ok 14 [desktop-chromium] › tests\e2e\endplate.spec.ts:276:3 › desktop specimen › reduced motion keeps the specimen interactive (3.7s)
-  ok 15 [desktop-chromium] › tests\e2e\endplate.spec.ts:292:3 › desktop specimen › shows a graceful plate fallback when WebGL is unavailable (1.7s)
-  -  16 [desktop-chromium] › tests\e2e\endplate.spec.ts:320:3 › mobile specimen › loads, fits 390px, expands controls, shows traces and runs stage tabs
+  -   1 [mobile-chromium] › tests\e2e\endplate.spec.ts:88:3 › desktop specimen › loads cleanly with painted WebGL, no errors, failed or external requests
+  -   3 [mobile-chromium] › tests\e2e\endplate.spec.ts:127:3 › desktop specimen › theme toggle switches, persists across reload and keeps the paper tokens in sync
+  -   4 [mobile-chromium] › tests\e2e\endplate.spec.ts:156:3 › desktop specimen › fires, pauses, scrubs, changes speed and jumps between stages
+  -   5 [mobile-chromium] › tests\e2e\endplate.spec.ts:191:3 › desktop specimen › camera presets, cutaway, labels, stimulus rate and condition all work
+  -   6 [mobile-chromium] › tests\e2e\endplate.spec.ts:243:3 › desktop specimen › keyboard shortcuts and guided tour respond
+  -   7 [mobile-chromium] › tests\e2e\endplate.spec.ts:269:3 › desktop specimen › Atlas opens, decodes six plates and the film, and closes with Escape
+  -   8 [mobile-chromium] › tests\e2e\endplate.spec.ts:344:3 › desktop specimen › reduced motion keeps the specimen interactive
+  -   9 [mobile-chromium] › tests\e2e\endplate.spec.ts:360:3 › desktop specimen › shows a graceful plate fallback when WebGL is unavailable
+  ok  2 [desktop-chromium] › tests\e2e\endplate.spec.ts:88:3 › desktop specimen › loads cleanly with painted WebGL, no errors, failed or external requests (12.2s)
+  ok 10 [mobile-chromium] › tests\e2e\endplate.spec.ts:388:3 › mobile specimen › loads, fits 390px, expands controls, shows traces and runs stage tabs (14.8s)
+  ok 11 [desktop-chromium] › tests\e2e\endplate.spec.ts:127:3 › desktop specimen › theme toggle switches, persists across reload and keeps the paper tokens in sync (5.7s)
+  ok 12 [desktop-chromium] › tests\e2e\endplate.spec.ts:156:3 › desktop specimen › fires, pauses, scrubs, changes speed and jumps between stages (5.1s)
+  ok 13 [desktop-chromium] › tests\e2e\endplate.spec.ts:191:3 › desktop specimen › camera presets, cutaway, labels, stimulus rate and condition all work (10.3s)
+  ok 14 [desktop-chromium] › tests\e2e\endplate.spec.ts:243:3 › desktop specimen › keyboard shortcuts and guided tour respond (5.0s)
+  ok 15 [desktop-chromium] › tests\e2e\endplate.spec.ts:269:3 › desktop specimen › Atlas opens, decodes six plates and the film, and closes with Escape (5.9s)
+  ok 16 [desktop-chromium] › tests\e2e\endplate.spec.ts:344:3 › desktop specimen › reduced motion keeps the specimen interactive (3.7s)
+  ok 17 [desktop-chromium] › tests\e2e\endplate.spec.ts:360:3 › desktop specimen › shows a graceful plate fallback when WebGL is unavailable (1.6s)
+  -  18 [desktop-chromium] › tests\e2e\endplate.spec.ts:388:3 › mobile specimen › loads, fits 390px, expands controls, shows traces and runs stage tabs
 
-  8 skipped
-  8 passed (43.8s)
+  9 skipped
+  9 passed (50.7s)

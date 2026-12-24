@@ -2,28 +2,48 @@
 
 **A procedural Blender macro scene and interactive 3D web specimen of a human neuromuscular junction: one motor neuron, one muscle fibre, one signal.**
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-endplate--living--synapse.vercel.app-5A1420?logo=vercel)](https://endplate-living-synapse.vercel.app)
 [![CI](https://github.com/devtechedge/endplate-living-synapse/actions/workflows/ci.yml/badge.svg)](https://github.com/devtechedge/endplate-living-synapse/actions/workflows/ci.yml)
-[![Live](https://img.shields.io/badge/live-endplate--living--synapse.vercel.app-5A1420)](https://endplate-living-synapse.vercel.app)
-[![License: MIT](https://img.shields.io/badge/license-MIT-E8A33A.svg)](LICENSE)
+[![Stack: React 19 + Three.js 0.187](https://img.shields.io/badge/stack-React%2019%20%2B%20Three.js%200.187-1b2a3a)](https://react.dev/)
+[![Pipeline: Blender 5.3](https://img.shields.io/badge/pipeline-Blender%205.3-c98a2b)](https://www.blender.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**Live specimen:** https://endplate-living-synapse.vercel.app
+## Live Demo
 
-![ENDPLATE hero plate - a myelinated motor axon branches into synaptic boutons above the folded motor endplate of a striated muscle fibre](public/specimen/plates/hero.webp)
+**https://endplate-living-synapse.vercel.app**
 
-> **Educational model.** ENDPLATE is a simplified mechanistic teaching model, not medical advice, a diagnostic
-> device or a validated clinical simulation. Geometry, time and colour are deliberately exaggerated for
-> legibility. See [`docs/SCIENCE.md`](docs/SCIENCE.md).
+> **Status:** Static, client-side specimen with no backend, account, database, cookies or analytics. State lives in memory and resets on reload. The Vercel deployment serves the GLB, JSON, six plates and the 12 s film as static files from the same origin.
 
----
+> **Educational model.** ENDPLATE is a simplified mechanistic teaching model, not medical advice, a diagnostic device or a validated clinical simulation. Geometry, time and colour are deliberately exaggerated for legibility. See [`docs/SCIENCE.md`](docs/SCIENCE.md).
 
-## What this is
+## Screenshots
 
-Every mesh, material, light, animation keyframe, render, film frame and anchor in this repository was
-generated procedurally with Python inside Blender (seed 17) - no downloaded models, textures, HDRIs, audio
-or AI generators. The browser loads that generated GLB and animates a simplified, deterministic model of
-neuromuscular transmission on top of it.
+| Overview | Anatomical labels |
+| --- | --- |
+| ![Desktop overview of ENDPLATE](docs/screenshots/01-overview.png) | ![Anatomical labels projected over the specimen](docs/screenshots/02-labels.png) |
 
-The 12-second loop follows a single signal through six stages:
+| Atlas motion study | Light theme |
+| --- | --- |
+| ![The Atlas drawer with the motion study film](docs/screenshots/03-atlas-film.png) | ![Light theme with cool titanium silver panels](docs/screenshots/04-light-theme.png) |
+
+| Mobile specimen |
+| --- |
+| ![Mobile 390px layout](docs/screenshots/05-mobile.png) |
+
+## Features
+
+Every mesh, material, light, animation keyframe, render, film frame and anchor in this repository is generated procedurally with Python inside Blender (seed 17) - no downloaded models, textures, HDRIs, audio or AI generators. The browser loads that generated GLB and animates a simplified, deterministic model of neuromuscular transmission on top of it.
+
+- **Live WebGL 2 scene** (React Three Fiber + Three.js): the GLB is rendered live, never a video standing in for the 3D view. Custom materials add wet Fresnel rims, procedural grain, striated muscle, emissive vesicles, receptor glow, axon and T-tubule pulses. Post: selective bloom, vignette, desktop-only depth of field, ACES tone mapping.
+- **One pure model drives everything.** `src/state/timeline.ts` computes tension, calcium, endplate potential, receptor activation, contraction and the three SVG traces from `(t, stimulusHz, condition)`. The 3D scene, traces, scrubber and pills read the same deterministic functions.
+- **Synced signal strip**: membrane potential, cytosolic Ca²⁺ and tension traces with a draggable playhead.
+- **Six-stage story**: Rest, Depolarisation, Ca²⁺ Influx, Vesicle Fusion, ACh Binding, Contraction & Clearance across a 12 s loop.
+- **Motion study**: a 12 s, 288-frame, 24 fps film in the Atlas with a native player and download link.
+- **Interaction**: six camera presets with free orbit, guided tour, cutaway/intact toggle, projected anatomical labels, 1-40 Hz stimulus rate, healthy vs Myasthenia gravis condition, light/dark theme and a mobile bottom sheet.
+- **Graceful degradation**: without WebGL 2 the app shows a plate and an explanation; failed JSON shows a reload card; `prefers-reduced-motion` disables camera fly-throughs, depth of field and bloom.
+- **No external requests at runtime**: fonts are self-hosted (`@fontsource`) and the CSP allows only `self` plus `data:`/`blob:`, with `'wasm-unsafe-eval'` in `script-src` for the bundled decoder's WebAssembly.
+
+### The 12-second loop
 
 | # | Stage | Window | What happens |
 | --- | --- | --- | --- |
@@ -34,8 +54,31 @@ The 12-second loop follows a single signal through six stages:
 | 5 | **ACh Binding** | 6.0–7.0 s | ACh opens nicotinic receptors; the endplate depolarises and T-tubules fire. |
 | 6 | **Contraction & Clearance** | 7.0–12.0 s | Sarcomeres shorten; AChE clears ACh and the fibre relaxes. |
 
-The full science notes - 14 numbered facts mapped to scene objects, nine references and every deliberate
-simplification - are in [`docs/SCIENCE.md`](docs/SCIENCE.md).
+The full science notes - 14 numbered facts mapped to scene objects, nine references and every deliberate simplification - are in [`docs/SCIENCE.md`](docs/SCIENCE.md).
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React 19.3, React Three Fiber 9.8, Three.js 0.187, Drei 10.7, postprocessing 6, Zustand 5, custom GLSL |
+| Build | Vite 7, TypeScript 5.9 strict, Bun 1.4 |
+| 3D pipeline | Blender 5.3 (Python 3.13, bpy), Cycles CPU with OpenImageDenoise, EEVEE, FFmpeg 8.1 |
+| Runtime data | Static GLB, JSON, WebP plates and H.264 MP4 under `/specimen/`; no backend |
+| Tests | Vitest 4 (34 unit tests), Playwright 1.66 (9 E2E scenarios, desktop 1440x900 and mobile 390x844) |
+| Hosting | Vercel static build, SPA fallback and security headers in `vercel.json` |
+| CI | GitHub Actions: typecheck, unit tests, production build, Playwright E2E |
+| Auth / Data | None: client-side only, no accounts, database, cookies or analytics |
+
+## Quick Start
+
+```bash
+bun install
+bun run dev          # http://127.0.0.1:5173
+bun run build        # typecheck + production build
+bun run preview      # serve dist on http://127.0.0.1:4173
+bun run test         # Vitest unit tests
+bun run test:e2e     # builds, then Playwright desktop 1440x900 + mobile 390x844
+```
 
 ## Controls
 
@@ -151,7 +194,7 @@ blender/ ──► public/specimen/ (GLB + JSON + plates + film) ──► src/d
 ```
 
 Build output is split into `three-vendor` (1,247 KB / 377 KB gzip), `react-vendor` (225 KB / 70 KB gzip) and
-the app shell (67 KB / 23 KB gzip), so the interface can paint while the 3D runtime downloads. The app
+the app shell (69 KB / 23 KB gzip), so the interface can paint while the 3D runtime downloads. The app
 fetches `/specimen/*` at runtime; hashed `/assets/*` are immutable, `/specimen/*` revalidates.
 
 Deeper detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
@@ -169,37 +212,31 @@ bun run test:e2e     # Playwright desktop 1440×900 + mobile 390×844
 
 ## QA evidence
 
-- **Unit tests - 28 passing** (`src/test/`): stage boundaries, 12 s loop seam (t = 12 ≡ t = 0), stimulus pulse
+- **Unit tests - 34 passing** (`src/test/`): stage boundaries, 12 s loop seam (t = 12 ≡ t = 0), stimulus pulse
   train, twitch vs tetanus, myasthenia scaling, receptor activation window, trace generation, store actions,
-  guided tour stepping and clock behaviour.
-- **End-to-end - 8 scenarios** (`tests/e2e/endplate.spec.ts`) run on desktop 1440×900 and mobile 390×844:
+  guided tour stepping, clock behaviour, and theme resolution, persistence and application.
+- **End-to-end - 9 scenarios** (`tests/e2e/endplate.spec.ts`) run on desktop 1440×900 and mobile 390×844:
   1. clean load: zero console errors, zero responses ≥ 400, zero failed requests, zero external hosts, no
-     horizontal overflow, and a PNG pixel-variance probe proving the canvas painted the GLB;
-  2. Fire / pause / play / speed / stage jump / restart;
-  3. camera presets, cutaway ↔ intact, labels, stimulus rate (1 → 40 Hz), condition (healthy ↔ myasthenia);
-  4. keyboard shortcuts and guided tour;
-  5. Atlas: six plates decoded at 1920×1080 + 5×1600×1200, 14 facts, 9 references, native film element with
-     poster and MP4 source, direct 206/200 asset checks;
-  6. `prefers-reduced-motion` keeps the specimen interactive;
-  7. forced WebGL failure shows the plate fallback;
-  8. mobile: 390 px fit, 44 px Fire target, controls sheet, traces, stage tabs, Atlas.
+     horizontal overflow, favicon, canonical and OG metadata, release assets 200, and a PNG pixel-variance
+     probe proving the canvas painted the GLB;
+  2. light/dark toggle switches tokens, updates `aria-label`, persists across reload and restores;
+  3. Fire / pause / play / speed / stage jump / restart;
+  4. camera presets, cutaway ↔ intact, labels, stimulus rate (1 → 40 Hz), condition (healthy ↔ myasthenia);
+  5. keyboard shortcuts and guided tour;
+  6. Atlas: overlay scrollbar transparent at rest and tinted on hover, six plates decoded at 1920×1080 +
+     5×1600×1200, 14 facts, 9 references, native film element with poster and MP4 source, direct 206/200
+     asset checks;
+  7. `prefers-reduced-motion` keeps the specimen interactive;
+  8. forced WebGL failure shows the plate fallback;
+  9. mobile: 390 px fit in dark and light themes, 44 px Fire target, controls sheet, traces, stage tabs, Atlas.
 - **Live URL verification** - the same suite run against the production deployment with the log saved to
   [`docs/qa/live-e2e.txt`](docs/qa/live-e2e.txt). Results and measured numbers: [`docs/QA.md`](docs/QA.md).
-- **CI** - GitHub Actions runs typecheck, unit tests and production build on every push
+- **CI** - GitHub Actions runs typecheck, unit tests, production build and Playwright E2E on every push
   ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
 
-### Screenshots (`docs/qa/`)
-
-| | |
-| --- | --- |
-| ![Desktop overview](docs/qa/desktop-overview.png) Desktop overview | ![Atlas](docs/qa/desktop-atlas.png) Atlas drawer |
-| ![Intact membrane](docs/qa/desktop-intact.png) Intact membrane | ![Myasthenia](docs/qa/desktop-myasthenia.png) Myasthenia gravis |
-| ![Fused tetanus](docs/qa/desktop-tetanus.png) 40 Hz fused tetanus | ![Cleft camera](docs/qa/desktop-cleft.png) Cleft camera |
-| ![Sarcomere camera](docs/qa/desktop-sarcomere.png) Sarcomere camera | ![WebGL fallback](docs/qa/desktop-webgl-fallback.png) WebGL fallback |
-| ![Mobile collapsed](docs/qa/mobile-collapsed.png) Mobile | ![Mobile controls](docs/qa/mobile-expanded.png) Mobile controls |
-| ![Desktop labels](docs/qa/desktop-labels.png) Anatomical labels | ![Atlas film](docs/qa/desktop-atlas-film.png) Motion study film |
-| ![Mobile Atlas](docs/qa/mobile-atlas.png) Mobile Atlas | ![Live mobile](docs/qa/live-mobile.png) Live mobile |
-| ![Loop contact sheet](docs/qa/loop-contact-sheet.jpg) Loop contact sheet | ![Live desktop](docs/qa/live-desktop.png) Live desktop |
+The complete local and live capture set, including the loop contact sheet and every Atlas, Myasthenia,
+tetanus, fallback and mobile state, lives in [`docs/qa/`](docs/qa/) and is indexed in
+[`docs/QA.md`](docs/QA.md).
 
 ## Provenance
 
