@@ -26,8 +26,8 @@ working directory (`endplate-living-synapse/`) and can be re-run from a clean ch
 | --- | --- | --- |
 | `bun install --frozen-lockfile` | lockfile up to date, 0 changes | - (also runs on Vercel) |
 | `bun run typecheck` (`tsc --noEmit`) | clean, 0 errors | 6.64 s |
-| `bun run test` (`vitest run`) | **34 passed / 34** in 3 files (`timeline.test.ts` 19, `store.test.ts` 9, `theme.test.ts` 6) | 1.42 s |
-| `bun run build` (`tsc --noEmit && vite build`) | success, 4 chunks + 8 font files | 6.14 s |
+| `bun run test` (`vitest run`) | **34 passed / 34** in 3 files (`timeline.test.ts` 19, `store.test.ts` 9, `theme.test.ts` 6) | 0.60 s |
+| `bun run build` (`tsc --noEmit && vite build`) | success, 4 chunks + 8 font files | 6.18 s |
 | `bun audit --production` / `bun audit` | No vulnerabilities found (68 production packages / 213 total) | < 0.3 s |
 | `node scripts/run-blender.mjs --tasks export --out public/specimen` | GLB + 4 JSON + manifest | 2.7 s (scene build, no renders) |
 | `node scripts/finalize-film.mjs public/specimen/film/endplate-loop.mp4` | see §5 | 2.8 s |
@@ -300,7 +300,7 @@ Extra live playback check (not part of the Playwright suite): opened the live At
 | Unit tests cover the pure timeline, store and theme | verified | 34 passing in §2 |
 | Live deployment serves app, GLB, plates, film with security headers | verified | §6 curl table + live E2E log `docs/qa/live-e2e.txt` |
 | GitHub About description is 330-340 characters | verified | API reports 339 characters plus homepage and 10 topics |
-| GitHub Actions CI green, including Playwright | verified | [run 51621197080](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51621197080), 5m34s, all steps green |
+| GitHub Actions CI green, including Playwright | verified | [run 51623565655](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51623565655), 6m39s, all steps green |
 | First meaningful frame ≤ 3 s on broadband | **unverified** | not measured on a throttled connection; only local headless load time observed |
 | 60 fps interaction on mid-range hardware | **unverified** | headless Chromium is not a valid FPS benchmark; not claimed |
 | Long tasks > 200 ms after load | **unverified** | no PerformanceObserver capture was recorded |
@@ -388,8 +388,9 @@ with `E2E_LOW_QUALITY=1`).
   the `?quality=low` software-WebGL mode in `c524373` and pausing before the stage jump in `7c323cb`.
 - **Green CI run for the release code:** [run 51621197080](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51621197080)
   on `main` at `7c323cb` - conclusion `success`; Typecheck, Unit tests, Production build, Install
-  Playwright Chromium and End-to-end tests all green in 5m34s. Any docs-only commit after it has its own
-  run in Actions.
+  Playwright Chromium and End-to-end tests all green in 5m34s.
+- **Green CI run for the v1.0.1 release commit:** [run 51623565655](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51623565655)
+  on `main` at `7c615b0` - conclusion `success`, all steps green in 6m39s.
 - **Earlier green CI runs:** [run 51601061965](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51601061965)
   on `90fbf79` and [run 51601251515](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51601251515)
   on `f7d9341`.
