@@ -1,0 +1,18 @@
+# Vercel builds the site from source (bun install && bun run build), so only the
+# web app, its runtime assets and the build config need to be uploaded.
+.git
+.vercel
+node_modules
+dist
+test-results
+playwright-report
+blob-report
+blender
+docs
+tests
+playwright.config.ts
+vitest.config.ts
+README.md
+PROVENANCE.md
+docs/qa
+*.md
