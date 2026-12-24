@@ -332,5 +332,13 @@ node scripts/finalize-film.mjs public/specimen/film/endplate-loop.mp4
 ## 10. CI and release
 
 The GitHub Actions workflow `CI` runs typecheck, unit tests and the production build on every push to
-`main`. CI result and release evidence are filled in after the final push; see the repository's
-`v1.0.0` release.
+`main`.
+
+- **CI run for the release code:** [run 51601061965](https://github.com/devtechedge/endplate-living-synapse/actions/runs/51601061965)
+  on `main` at commit `90fbf79` - conclusion `success`, with the Typecheck, Unit tests and Production
+  build steps all green. A following docs-only commit records this result; its run is listed in Actions.
+- **GitHub release:** [v1.0.0](https://github.com/devtechedge/endplate-living-synapse/releases/tag/v1.0.0)
+  with the live URL, asset table, rebuild instructions and verification summary.
+- **Repository metadata:** public `devtechedge/endplate-living-synapse`, description set, homepage set to
+  <https://endplate-living-synapse.vercel.app>, topics: `biology`, `blender`, `neuromuscular-junction`,
+  `neuroscience`, `procedural-3d`, `react-three-fiber`, `threejs`, `typescript`, `vite`, `webgl`.
