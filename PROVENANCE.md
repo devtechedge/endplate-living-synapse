@@ -1,6 +1,6 @@
 # Provenance
 
-ENDPLATE — The Living Synapse is an original, procedurally generated project. Nothing in the 3D scene,
+ENDPLATE - The Living Synapse is an original, procedurally generated project. Nothing in the 3D scene,
 the renders, the film or the web specimen was downloaded, traced, scanned or bought.
 
 ## What is generated, and how

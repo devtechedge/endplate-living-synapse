@@ -4,7 +4,7 @@ export function TopBar() {
   const openAtlas = useEndplate((s) => s.openAtlas);
   return (
     <header className="topbar">
-      <div className="brand" aria-label="ENDPLATE — The Living Synapse">
+      <div className="brand" aria-label="ENDPLATE - The Living Synapse">
         <div className="brand__row">
           <span className="brand__mark">ENDPLATE</span>
           <span className="brand__tag">

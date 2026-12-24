@@ -59,7 +59,7 @@ export const PLATES: Plate[] = [
     eyebrow: "Plate 06 · Sarcomere",
     title: "Sliding filaments",
     caption:
-      "Striated muscle fibre with Z-discs, T-tubules and sarcoplasmic reticulum. During contraction Z-discs move inward while the A-band stays constant — the I-band and H-zone narrow.",
+      "Striated muscle fibre with Z-discs, T-tubules and sarcoplasmic reticulum. During contraction Z-discs move inward while the A-band stays constant - the I-band and H-zone narrow.",
     alt: "Close view of a striated red muscle fibre with pale Z-disc rings, T-tubules and green sarcoplasmic reticulum.",
   },
 ];
@@ -145,13 +145,13 @@ export const SCIENCE_FACTS: ScienceFact[] = [
 
 export const REFERENCES = [
   "NCBI Bookshelf / StatPearls: Physiology, Neuromuscular Junction; Myasthenia Gravis.",
-  "Alberts et al., Molecular Biology of the Cell, 7th ed. — cellular signalling and the cytoskeleton.",
-  "Purves et al., Neuroscience, 6th ed. — synaptic transmission and the neuromuscular junction.",
-  "Kandel et al., Principles of Neural Science, 6th ed. — motor units and synaptic physiology.",
-  "Hall & Hall, Guyton and Hall Textbook of Medical Physiology, 14th ed. — excitation–contraction coupling.",
+  "Alberts et al., Molecular Biology of the Cell, 7th ed. - cellular signalling and the cytoskeleton.",
+  "Purves et al., Neuroscience, 6th ed. - synaptic transmission and the neuromuscular junction.",
+  "Kandel et al., Principles of Neural Science, 6th ed. - motor units and synaptic physiology.",
+  "Hall & Hall, Guyton and Hall Textbook of Medical Physiology, 14th ed. - excitation–contraction coupling.",
   "Slater, C. R. (2017). The structure of human neuromuscular junctions: some unanswered molecular questions. Int. J. Mol. Sci. 18, 2183.",
   "Fagerlund & Eriksson (2009). Current concepts in neuromuscular transmission. Br. J. Anaesth. 103, 108–114.",
-  "Nicholls et al., From Neuron to Brain, 6th ed. — ion channels, synaptic transmission and plasticity.",
+  "Nicholls et al., From Neuron to Brain, 6th ed. - ion channels, synaptic transmission and plasticity.",
   "Li, Xiong & Mei (2018). Neuromuscular junction formation, aging, and disorders. Annu. Rev. Physiol. 80, 159–188.",
 ];
 

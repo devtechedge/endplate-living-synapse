@@ -1,4 +1,4 @@
-# Science notes — what ENDPLATE shows, and what it simplifies
+# Science notes - what ENDPLATE shows, and what it simplifies
 
 ENDPLATE is a **simplified mechanistic teaching model** of a human neuromuscular junction (NMJ): one lower
 motor neuron driving one skeletal muscle fibre. It is not medical advice, a diagnostic device or a validated
@@ -56,7 +56,7 @@ it.
    actin; myosin heads cycle and pull thin filaments toward the M-line. *Scene:* striated `Muscle_Fibre`
    material (A-band, I-band, Z-line) with `ZDiscs`. *UI:* stage 6 caption.
 10. **The sarcomere shortens.** Z-discs move inward, narrowing the I-band and H-zone while the thick-filament
-    A-band stays constant — the sliding-filament mechanism. *Scene:* `ZDisc_Group` compresses ~10 % along X
+    A-band stays constant - the sliding-filament mechanism. *Scene:* `ZDisc_Group` compresses ~10 % along X
     at frames 164–226 and returns to 100 % by frame 288; `Endplate_Group` compresses ~6 %. *UI:* Tension
     trace, "Contraction & Clearance".
 11. **Relaxation is active.** SERCA pumps Ca²⁺ back into the sarcoplasmic reticulum; without Ca²⁺,
@@ -102,15 +102,15 @@ it.
 ## References and further reading
 
 1. NCBI Bookshelf / StatPearls: *Physiology, Neuromuscular Junction*; *Myasthenia Gravis*.
-2. Alberts et al., *Molecular Biology of the Cell*, 7th ed. — cellular signalling and the cytoskeleton.
-3. Purves et al., *Neuroscience*, 6th ed. — synaptic transmission and the neuromuscular junction.
-4. Kandel et al., *Principles of Neural Science*, 6th ed. — motor units and synaptic physiology.
-5. Hall & Hall, *Guyton and Hall Textbook of Medical Physiology*, 14th ed. — excitation–contraction coupling.
+2. Alberts et al., *Molecular Biology of the Cell*, 7th ed. - cellular signalling and the cytoskeleton.
+3. Purves et al., *Neuroscience*, 6th ed. - synaptic transmission and the neuromuscular junction.
+4. Kandel et al., *Principles of Neural Science*, 6th ed. - motor units and synaptic physiology.
+5. Hall & Hall, *Guyton and Hall Textbook of Medical Physiology*, 14th ed. - excitation–contraction coupling.
 6. Slater, C. R. (2017). The structure of human neuromuscular junctions: some unanswered molecular
    questions. *Int. J. Mol. Sci.* 18, 2183.
 7. Fagerlund, M. J. & Eriksson, L. I. (2009). Current concepts in neuromuscular transmission.
    *Br. J. Anaesth.* 103, 108–114.
-8. Nicholls et al., *From Neuron to Brain*, 6th ed. — ion channels, synaptic transmission and plasticity.
+8. Nicholls et al., *From Neuron to Brain*, 6th ed. - ion channels, synaptic transmission and plasticity.
 9. Li, L., Xiong, W.-C. & Mei, L. (2018). Neuromuscular junction formation, aging, and disorders.
    *Annu. Rev. Physiol.* 80, 159–188.
 
