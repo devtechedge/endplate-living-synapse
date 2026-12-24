@@ -129,10 +129,13 @@ film is only shown when a `HEAD` request confirms it exists.
 - **Runtime budgets:** GLB ≤ 3 MB and ≤ 120k triangles (actual ~1.7 MB / ~99k); film ≤ 6 MB, H.264 +
   faststart; plates are WebP (hero 1920×1080, plates 1600×1200).
 - **Static deploy.** `vercel.json` sets the Vite framework preset, Bun frozen-lockfile install, `dist`
-  output, SPA rewrite excluding `/assets/` and `/specimen/`, immutable caching for hashed `/assets/*`,
-  short revalidation for `/specimen/*`, and security headers (CSP restricted to self plus `data:`/`blob:`,
-  nosniff, frame denial, referrer policy, permissions policy, COOP, HSTS). No external host is allowed by
-  the CSP, and the app makes none.
+  output and an explicit `routes` table: cache and security headers are attached with `continue: true`,
+  `handle: "filesystem"` serves real files, missing `/assets/*` and `/specimen/*` paths return a real 404,
+  and everything else falls back to `/index.html` for deep links. Hashed `/assets/*` are immutable,
+  `/specimen/*` revalidates after 10 minutes. Security headers: CSP restricted to self plus `data:`/`blob:`,
+  nosniff, frame denial, referrer policy, permissions policy, COOP, HSTS. No external host is allowed by
+  the CSP, and the app makes none. (An earlier rewrite using a negative lookahead never matched on Vercel
+  and was replaced.) `.vercelignore` keeps the upload to the web app (2.1 MB) instead of 39.8 MB.
 - **No secrets, no backend.** Environment variables are not used at runtime.
 
 ## 5. Testing
@@ -140,7 +143,8 @@ film is only shown when a `HEAD` request confirms it exists.
 - **Vitest** (`src/test/`): 28 tests covering stage boundaries, loop seam, stimulus train, twitch vs
   tetanus, myasthenia scaling, receptor activation window, trace generation, store actions, tour stepping
   and clock behaviour.
-- **Playwright** (`tests/e2e/endplate.spec.ts`): 9 scenarios on desktop 1440×900 and mobile 390×844 — clean
+- **Playwright** (`tests/e2e/endplate.spec.ts`): 8 scenarios (7 desktop-only + 1 mobile-only) on desktop
+  1440×900 and mobile 390×844 — clean
   load with zero console errors, zero failed responses and zero external requests; a dependency-free PNG
   decoder (`tests/e2e/png.ts`) proves the canvas contains real tonal variation; firing, pausing, scrubbing,
   speed, stage jumps; camera presets, cutaway/intact, labels, stimulus rate, condition; keyboard shortcuts
