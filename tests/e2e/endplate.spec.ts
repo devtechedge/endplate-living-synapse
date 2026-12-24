@@ -199,6 +199,8 @@ test.describe("desktop specimen", () => {
     await page.keyboard.press("l");
     await expect(page.locator(".scene-label")).toHaveCount(0);
     await page.keyboard.press("l");
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: shot("desktop-labels.png") });
 
     await page.getByRole("button", { name: "Guided tour" }).click();
     await expect(page.locator(".tour-badge")).toBeVisible();
