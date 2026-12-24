@@ -1,0 +1,56 @@
+{
+  "glb": {
+    "bytes": 1781188,
+    "mb": 1.7,
+    "meshes": 44,
+    "nodes": 47,
+    "materials": 15,
+    "triangles": 98976
+  },
+  "cameras": [
+    "overview",
+    "axon",
+    "bouton",
+    "cleft",
+    "folds",
+    "sarcomere"
+  ],
+  "receptors": 300,
+  "vesicles": {
+    "hero": 12,
+    "static": 142
+  },
+  "hot_receptors": 12,
+  "blend_path": "blender/out/endplate.blend",
+  "renders": {
+    "hero": {
+      "engine": "Cycles",
+      "samples": 96,
+      "resolution": [
+        1920,
+        1080
+      ],
+      "file": "plates/hero.webp"
+    },
+    "plates": {
+      "engine": "Cycles",
+      "samples": 64,
+      "resolution": [
+        1600,
+        1200
+      ],
+      "count": 5
+    },
+    "film": {
+      "engine": "EEVEE",
+      "resolution": [
+        1920,
+        1080
+      ],
+      "fps": 24,
+      "frames": 288,
+      "seconds": 12,
+      "file": "film/endplate-loop.mp4"
+    }
+  }
+}

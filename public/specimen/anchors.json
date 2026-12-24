@@ -1,0 +1,286 @@
+{
+  "anchors": [
+    {
+      "id": "axon",
+      "label": "Myelinated axon",
+      "position": [
+        -3.75,
+        2.62,
+        -0.18
+      ],
+      "description": "A motor neuron's myelinated axon conducts the action potential toward the terminal arborisation."
+    },
+    {
+      "id": "myelin",
+      "label": "Myelin sheath",
+      "position": [
+        -4.95,
+        3.26,
+        -0.28
+      ],
+      "description": "Lipid-rich internodes insulate the axon and speed conduction between nodes of Ranvier."
+    },
+    {
+      "id": "node",
+      "label": "Node of Ranvier",
+      "position": [
+        -3.04,
+        2.08,
+        -0.14
+      ],
+      "description": "Unmyelinated gaps where voltage-gated sodium channels regenerate the action potential."
+    },
+    {
+      "id": "bouton",
+      "label": "Synaptic bouton",
+      "position": [
+        -0.78,
+        1.02,
+        0.58
+      ],
+      "description": "The presynaptic terminal; the cutaway shows vesicles, mitochondria and active zones."
+    },
+    {
+      "id": "vesicle",
+      "label": "Synaptic vesicle",
+      "position": [
+        0.08,
+        0.48,
+        0.55
+      ],
+      "description": "Amber vesicles store acetylcholine and fuse with the presynaptic membrane after Ca²⁺ enters."
+    },
+    {
+      "id": "mito",
+      "label": "Mitochondrion",
+      "position": [
+        0.32,
+        1.02,
+        0.42
+      ],
+      "description": "Mitochondria supply the ATP that powers vesicle recycling and ion pumping."
+    },
+    {
+      "id": "active_zone",
+      "label": "Active zone",
+      "position": [
+        -0.24,
+        -0.07,
+        0.56
+      ],
+      "description": "Specialised release sites where docked vesicles fuse opposite the junctional folds."
+    },
+    {
+      "id": "cleft",
+      "label": "Synaptic cleft",
+      "position": [
+        0.42,
+        -0.5,
+        0.56
+      ],
+      "description": "The ~20 nm gap (widened here for legibility) across which acetylcholine diffuses."
+    },
+    {
+      "id": "receptor",
+      "label": "nACh receptor",
+      "position": [
+        0.8291,
+        -0.6879,
+        0.62
+      ],
+      "description": "Pentameric nicotinic receptors on fold crests open upon ACh binding, admitting Na⁺."
+    },
+    {
+      "id": "ache",
+      "label": "Acetylcholinesterase",
+      "position": [
+        -0.6589,
+        -0.9122,
+        0.62
+      ],
+      "description": "Jade AChE tethers in the basal lamina terminate the signal by hydrolysing acetylcholine."
+    },
+    {
+      "id": "fold",
+      "label": "Junctional fold",
+      "position": [
+        -1.1918,
+        -0.8893,
+        0.58
+      ],
+      "description": "Deep pleats of the muscle membrane increase the area available for ACh receptors."
+    },
+    {
+      "id": "ttubule",
+      "label": "T-tubule",
+      "position": [
+        1.6035,
+        -2.1574,
+        1.18
+      ],
+      "description": "Invaginations of the sarcolemma carry depolarisation into the fibre to trigger Ca²⁺ release."
+    },
+    {
+      "id": "sr",
+      "label": "Sarcoplasmic reticulum",
+      "position": [
+        -1.3818,
+        -2.1857,
+        1.2
+      ],
+      "description": "The SR stores Ca²⁺; RyR1 channels release it into the cytosol after T-tubule activation."
+    },
+    {
+      "id": "sarcomere",
+      "label": "Sarcomere · Z-disc",
+      "position": [
+        0.5201,
+        -2.4337,
+        1.2
+      ],
+      "description": "Repeating contractile units; Z-discs move inward as actin slides over myosin."
+    },
+    {
+      "id": "muscle",
+      "label": "Striated muscle fibre",
+      "position": [
+        2.9213,
+        -2.366,
+        1.1
+      ],
+      "description": "The postsynaptic cell; its striated bands shorten when Ca²⁺ binds troponin C."
+    }
+  ],
+  "labelsByCamera": {
+    "overview": [
+      {
+        "id": "axon",
+        "dx": -88,
+        "dy": -34
+      },
+      {
+        "id": "bouton",
+        "dx": 70,
+        "dy": -64
+      },
+      {
+        "id": "cleft",
+        "dx": 98,
+        "dy": 30
+      },
+      {
+        "id": "fold",
+        "dx": -92,
+        "dy": 36
+      },
+      {
+        "id": "active_zone",
+        "dx": -104,
+        "dy": 24
+      }
+    ],
+    "axon": [
+      {
+        "id": "myelin",
+        "dx": -86,
+        "dy": -52
+      },
+      {
+        "id": "node",
+        "dx": 82,
+        "dy": -42
+      },
+      {
+        "id": "axon",
+        "dx": 92,
+        "dy": 30
+      },
+      {
+        "id": "bouton",
+        "dx": 74,
+        "dy": 48
+      }
+    ],
+    "bouton": [
+      {
+        "id": "bouton",
+        "dx": -96,
+        "dy": -60
+      },
+      {
+        "id": "vesicle",
+        "dx": 86,
+        "dy": -34
+      },
+      {
+        "id": "mito",
+        "dx": 94,
+        "dy": 46
+      },
+      {
+        "id": "active_zone",
+        "dx": -98,
+        "dy": 42
+      },
+      {
+        "id": "cleft",
+        "dx": 82,
+        "dy": 62
+      }
+    ],
+    "cleft": [
+      {
+        "id": "cleft",
+        "dx": -102,
+        "dy": -42
+      },
+      {
+        "id": "active_zone",
+        "dx": 86,
+        "dy": -66
+      },
+      {
+        "id": "receptor",
+        "dx": -108,
+        "dy": -22
+      },
+      {
+        "id": "ache",
+        "dx": -94,
+        "dy": 38
+      },
+      {
+        "id": "fold",
+        "dx": -90,
+        "dy": 72
+      }
+    ],
+    "sarcomere": [
+      {
+        "id": "sarcomere",
+        "dx": -96,
+        "dy": -44
+      },
+      {
+        "id": "ttubule",
+        "dx": 86,
+        "dy": -52
+      },
+      {
+        "id": "sr",
+        "dx": -90,
+        "dy": 34
+      },
+      {
+        "id": "muscle",
+        "dx": 94,
+        "dy": 34
+      },
+      {
+        "id": "fold",
+        "dx": 72,
+        "dy": -84
+      }
+    ]
+  }
+}
